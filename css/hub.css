@@ -1,211 +1,285 @@
-/* ===== الصفحة الرئيسية: قائمة الألعاب ===== */
+/* ===== الصفحة الرئيسية: رف علب الألعاب =====
+   العلبة اللي في النص هي المختارة، والباقي يتوزع على جنبها بقوس. */
+
 .hub {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: max(28px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  gap: 32px;
+  grid-template-rows: auto auto 1fr auto auto;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  overflow-x: clip;   /* العلب اللي على الأطراف ما توسّع الصفحة */
 }
 
-/* ----- شريط الحساب ----- */
-.topbar { display: flex; justify-content: flex-end; min-height: 52px; margin-bottom: -12px; }
-.btn.discord-sm { background: #5865F2; color: #fff; font-size: 16px; padding: 10px 18px; }
+/* ----- الشريط العلوي ----- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.brand-mini { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-mini .clan-logo { width: 44px; height: 44px; border-color: var(--sun); box-shadow: none; }
+.brand-mini span { font-family: var(--f-display); font-weight: 900; font-size: 20px; }
+
+.btn.discord-sm {
+  background: #5865F2;
+  color: #fff;
+  border-color: var(--ink);
+  font-size: 15px;
+  padding: 8px 16px;
+  box-shadow: none;
+}
 .player-chip {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 16px 5px 5px;
-  border: var(--line);
+  gap: 8px;
+  padding: 4px 14px 4px 4px;
   border-radius: 999px;
-  background: var(--card);
-  box-shadow: var(--shadow-sm);
-  text-decoration: none;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .18);
   font-weight: 700;
-  max-width: 100%;
+  text-decoration: none;
 }
-.player-chip .avatar { border-width: 2px; }
-.player-chip span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-chip .avatar { border-color: var(--sun); }
 
-/* ----- الرأس ----- */
-.hub-head { display: flex; align-items: center; gap: 18px; }
-.hub-logo { width: 96px; height: 96px; }
-h1 {
+/* ----- العنوان ----- */
+.hub-title {
+  text-align: center;
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: clamp(40px, 9vw, 64px);
-  line-height: 1.1;
+  font-size: clamp(34px, 7vw, 64px);
+  line-height: 1.15;
+  margin-top: clamp(10px, 3vh, 28px);
+  text-shadow: 0 4px 30px rgba(255, 212, 59, .25);
 }
-.lede { color: var(--muted); font-size: 17px; line-height: 1.7; margin-top: 4px; text-wrap: balance; }
 
-/* ----- بطاقات الألعاب ----- */
-.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
-
-.game {
+/* ----- الرف ----- */
+.shelf {
+  --box-w: clamp(190px, 24vw, 280px);
   position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
-  text-decoration: none;
-  transition: transform .12s, box-shadow .12s;
-}
-a.game:hover { transform: translate(2px, -2px); box-shadow: -7px 7px 0 var(--ink); }
-a.game:active { transform: translate(-3px, 3px); box-shadow: 0 0 0 var(--ink); }
-
-.game-body { padding: 18px 20px 20px; display: grid; gap: 10px; align-content: start; }
-.game h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; }
-.game p { color: var(--muted); line-height: 1.7; }
-
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags span {
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 2px 12px;
-  font-size: 14px;
-  font-weight: 700;
-  background: #fff;
-}
-.play { margin-top: 6px; width: 100%; }
-
-/* ----- رسومات البطاقات ----- */
-.art {
-  height: 170px;
-  border-bottom: var(--line);
-  position: relative;
-  overflow: hidden;
-}
-
-/* تحدي الصور: صورتين مايلات */
-.art-photos { background: var(--sun); }
-.frame {
-  position: absolute;
-  width: 110px;
-  height: 100px;
+  perspective: 1300px;
+  min-height: clamp(330px, 52vh, 470px);
   display: grid;
   place-items: center;
-  font-size: 54px;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
-  background: var(--card);
-  border: var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-sm);
+  touch-action: pan-y;
+  user-select: none;
+  overflow-x: clip;
 }
-.f1 { top: 26px; right: 22%; transform: rotate(-7deg); }
-.f2 { top: 44px; left: 22%; transform: rotate(6deg); }
+.boxes { position: relative; width: var(--box-w); height: calc(var(--box-w) * 1.3); list-style: none; transform-style: preserve-3d; }
 
-/* تحدي الأسئلة: علامة سؤال كبيرة وأربع اختيارات */
-.art-quiz {
-  background: var(--grape);
+.game-box {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--cover);
+  color: var(--ink);
+  /* جنب العلبة: يخليها تبين كأنها علبة لعبة مو كرت */
+  box-shadow: -9px 9px 0 var(--spine), -9px 9px 0 3px var(--ink), 0 30px 60px rgba(0, 0, 0, .45);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), filter .45s, opacity .45s;
+  cursor: pointer;
+  text-decoration: none;
+  will-change: transform;
+}
+/* خياطة داخل العلبة */
+.game-box::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed rgba(23, 20, 31, .22);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.game-box:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+
+.box-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  position: relative;
+}
+.box-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.box-badge.soon .dot { background: var(--sun); }
+
+.box-art { position: relative; display: grid; place-items: center; min-height: 0; }
+
+.box-title { position: relative; }
+.box-title h2 { font-family: var(--f-display); font-weight: 900; font-size: clamp(26px, 3vw, 34px); line-height: 1.1; }
+.box-title p { font-weight: 700; font-size: 14px; opacity: .75; margin-top: 2px; }
+
+/* ألوان العلب */
+.c-sun { --cover: var(--sun); --spine: #D9A800; }
+.c-grape { --cover: var(--grape); --spine: #6B4FE0; }
+.c-teal { --cover: var(--teal); --spine: #1A9488; }
+.c-coral { --cover: var(--coral); --spine: #D9502F; }
+
+/* ----- رسومات العلب ----- */
+.emoji { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+
+/* تحدي الصور: صورتين وخانة كتابة */
+.art-photos .polaroid {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 6px 6px 16px;
+  display: grid;
+}
+.art-photos .polaroid span { display: grid; place-items: center; background: #CDEBFF; border-radius: 3px; font-size: clamp(30px, 4vw, 44px); }
+.art-photos .p1 { transform: translate(34%, -14%) rotate(-10deg); }
+.art-photos .p2 { transform: translate(-30%, -4%) rotate(8deg); }
+.art-photos .p2 span { background: #FFE0D2; }
+.art-photos .typing {
+  position: absolute;
+  bottom: 4%;
+  inset-inline: 8%;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-weight: 700;
+  font-size: 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 22px;
+  gap: 2px;
 }
-.qmark {
+.art-photos .caret { width: 2px; height: 1.1em; background: var(--ink); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* تحدي الأسئلة: علامة استفهام واختيارات */
+.art-quiz { gap: 10px; align-content: center; }
+.art-quiz .bubble {
+  width: 70px; height: 70px;
+  display: grid; place-items: center;
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: 120px;
-  line-height: 1;
-  color: var(--card);
-  -webkit-text-stroke: 3px var(--ink);
-  text-shadow: -5px 5px 0 var(--ink);
+  font-size: 44px;
+  box-shadow: -3px 3px 0 var(--ink);
 }
-.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.opts i {
+.art-quiz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 82%; }
+.art-quiz .opts i {
   font-style: normal;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  background: var(--card);
-  border: var(--line);
-  border-radius: 10px;
-  font-family: var(--f-display);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: 3px 0;
+  text-align: center;
   font-weight: 800;
 }
-.opts i:nth-child(2) { background: var(--ok); }
+.art-quiz .opts i.right { background: var(--ok); }
 
-/* لوحة الفئات: شبكة نقاط */
-.art-board {
-  background: var(--grape-soft);
+/* لوحة الفئات: لوحة نقاط */
+.art-board .board {
+  background: var(--ink);
+  border-radius: 12px;
+  padding: 10px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 52px 24px 16px;
+  gap: 6px;
+  width: 86%;
 }
-.art-board span {
-  display: grid;
-  place-items: center;
-  background: var(--card);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
+.art-board .board span {
+  background: #fff;
+  border-radius: 6px;
+  text-align: center;
   font-family: var(--f-display);
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
+  padding: 3px 0;
 }
+.art-board .board span.head { background: var(--sun); }
+.art-board .board span.used { background: #3A3150; color: transparent; }
 
-/* غرف التحدي: ثلاث أفتارات حول رمز غرفة */
-.art-rooms { background: var(--ink); display: grid; place-items: center; }
-.seat {
+/* غرف التحدي: أفتارات حول رمز غرفة */
+.art-rooms .seat {
   position: absolute;
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
+  width: 26%; aspect-ratio: 1;
+  display: grid; place-items: center;
   border-radius: 50%;
-  border: var(--line);
-  border-color: var(--card);
-  font-size: 30px;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  border: 3px solid var(--ink);
+  font-size: clamp(22px, 3vw, 30px);
 }
-.s1 { background: var(--grape); top: 22px; right: 18%; }
-.s2 { background: #8FD3FF; top: 22px; left: 18%; }
-.s3 { background: var(--sun); bottom: 16px; left: calc(50% - 29px); }
-.room-tag {
-  background: var(--sun);
-  border: var(--line);
+.art-rooms .s1 { background: var(--grape); top: 6%; right: 12%; }
+.art-rooms .s2 { background: #8FD3FF; top: 6%; left: 12%; }
+.art-rooms .s3 { background: var(--sun); bottom: 4%; left: 37%; }
+.art-rooms .room-tag {
+  background: #fff;
+  border: 3px solid var(--ink);
   border-radius: 10px;
   padding: 2px 12px;
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: .12em;
   direction: ltr;
-  transform: translateY(-8px);
 }
-.live-badge {
+
+/* ----- الأسهم ----- */
+.arrow {
   position: absolute;
-  top: 14px;
-  inset-inline-start: 14px;
-  z-index: 1;
-  background: var(--ok);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 2px 12px;
-  font-weight: 700;
-  font-size: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 40;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(21, 17, 30, .7);
+  color: var(--on-night);
+  font-size: 24px;
+  display: grid; place-items: center;
+  backdrop-filter: blur(6px);
 }
+.arrow:hover { border-color: rgba(255, 255, 255, .5); }
+.arrow.prev { right: max(4px, calc(50% - var(--box-w) * 1.6)); }
+.arrow.next { left: max(4px, calc(50% - var(--box-w) * 1.6)); }
 
-/* ----- بطاقة قريباً ----- */
-.soon { background: transparent; box-shadow: none; border-style: dashed; }
-.soon .art, .soon .game-body { opacity: .55; }
-.soon .art { border-bottom-style: dashed; }
-.soon-badge {
-  position: absolute;
-  top: 14px;
-  inset-inline-start: 14px;
-  z-index: 1;
-  background: var(--ink);
-  color: var(--sun);
-  border-radius: 999px;
-  padding: 4px 14px;
-  font-weight: 700;
-  font-size: 14px;
+/* ----- تحت الرف ----- */
+.pick { text-align: center; display: grid; justify-items: center; gap: 14px; margin-top: 6px; }
+.pick-desc { color: var(--on-night-muted); font-size: 17px; line-height: 1.7; max-width: 46ch; min-height: 3.4em; }
+.pick-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.pick-actions .btn { min-width: 150px; }
+.how-link { background: none; border: 0; color: var(--on-night-muted); text-decoration: underline; text-underline-offset: 4px; font-weight: 700; padding: 8px; }
+.how-link:hover { color: var(--on-night); }
+
+.dots-nav { display: flex; gap: 8px; justify-content: center; }
+.dots-nav button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: rgba(255, 255, 255, .25); transition: width .25s; }
+.dots-nav button[aria-current="true"] { background: var(--sun); width: 24px; border-radius: 99px; }
+
+/* ----- طريقة اللعب ----- */
+.how {
+  margin: auto;
+  max-width: min(440px, 92vw);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: -5px 5px 0 var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  padding: 22px;
 }
+.how::backdrop { background: rgba(10, 8, 16, .7); }
+.how h2 { font-family: var(--f-display); font-weight: 900; font-size: 26px; margin-bottom: 10px; }
+.how ol { padding-inline-start: 22px; display: grid; gap: 8px; line-height: 1.7; margin-bottom: 18px; }
+.how .btn { width: 100%; }
 
-/* ----- الذيل ----- */
-.hub-foot { display: grid; justify-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.hub-foot { display: grid; justify-items: center; gap: 10px; margin-top: 22px; color: var(--on-night-muted); font-size: 14px; }
 
-@media (max-width: 480px) {
-  .hub-head { align-items: flex-start; }
-  .hub-logo { width: 72px; height: 72px; }
+@media (max-width: 640px) {
+  .shelf { --box-w: clamp(180px, 54vw, 240px); }
+  .arrow { width: 44px; height: 44px; }
+  .arrow.prev { right: 2px; }
+  .arrow.next { left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-box { transition: none; }
+  .art-photos .caret { animation: none; }
 }

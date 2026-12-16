@@ -1,0 +1,84 @@
+/* ===== المسرح: الخلفية الغامقة بالنجوم وشعاع النور =====
+   تستخدمه الصفحة الرئيسية وتحدي الصور. يجي بعد theme.css ويغيّر الألوان للغامق. */
+.stage {
+  --night: #15111E;
+  --night-2: #211B2E;
+  --night-3: #2C2440;
+  --on-night: #F6F1FF;
+  --on-night-muted: #B7AECB;
+  --teal: #2EC4B6;
+  --coral: #FF7A59;
+
+  background: var(--night);
+  color: var(--on-night);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  position: relative;
+  isolation: isolate;
+}
+
+/* شعاع النور من وسط الصفحة */
+.stage::before {
+  content: "";
+  position: fixed;
+  inset: -50vmax;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 212, 59, .30) 0, rgba(255, 170, 40, .12) 18%, transparent 45%),
+    repeating-conic-gradient(from 0deg at 50% 50%,
+      rgba(255, 212, 59, .10) 0deg 5deg, transparent 5deg 15deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 48%);
+          mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 48%);
+  animation: rays-turn 140s linear infinite;
+  pointer-events: none;
+}
+@keyframes rays-turn { to { transform: rotate(360deg); } }
+
+/* النجوم */
+.stage::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1px 1px at 68% 12%, rgba(255, 255, 255, .6), transparent),
+    radial-gradient(1.5px 1.5px at 85% 64%, rgba(255, 255, 255, .5), transparent),
+    radial-gradient(1px 1px at 30% 80%, rgba(255, 255, 255, .5), transparent),
+    radial-gradient(1px 1px at 47% 44%, rgba(255, 255, 255, .35), transparent),
+    radial-gradient(1.5px 1.5px at 92% 28%, rgba(255, 255, 255, .55), transparent);
+  background-size: 340px 340px;
+  pointer-events: none;
+}
+
+.stage a { color: inherit; }
+
+/* أزرار على الخلفية الغامقة */
+.stage .btn { color: var(--ink); }
+.stage .btn.ghost {
+  background: transparent;
+  color: var(--on-night);
+  border-color: rgba(255, 255, 255, .25);
+  box-shadow: none;
+}
+.stage .btn.ghost:hover { border-color: rgba(255, 255, 255, .5); }
+
+/* رابط الرجوع في أعلى صفحات الألعاب */
+.stage-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--on-night-muted);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .04);
+}
+.stage-back:hover { color: var(--on-night); border-color: rgba(255, 255, 255, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::before { animation: none; }
+}
