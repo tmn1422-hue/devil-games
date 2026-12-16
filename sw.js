@@ -1,7 +1,7 @@
 // "عامل الخدمة": يخلي الموقع قابل للتثبيت، ويحفظ نسخة منه عشان يفتح حتى لو النت ضعيف.
 // الطريقة: نجيب أحدث نسخة من النت أول، وإذا ما فيه نت نستخدم النسخة المحفوظة.
 
-const CACHE = "devil-games-v2";
+const CACHE = "devil-games-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
