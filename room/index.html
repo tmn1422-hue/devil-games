@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4EEE2">
+  <title>الغرفة | ألعاب ديفل</title>
+
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/account.css">
+  <link rel="stylesheet" href="../css/rooms.css">
+</head>
+<body>
+  <main class="account-page lobby">
+    <a class="back" href="../rooms/" id="back-link">رجوع</a>
+
+    <p id="loading" class="waiting">لحظة<span class="dots"></span></p>
+
+    <!-- ===== صالة الانتظار ===== -->
+    <div id="lobby" class="lobby-body" hidden>
+      <section class="code-card box">
+        <span class="code-label">رمز الغرفة</span>
+        <span class="room-code" id="room-code"></span>
+        <div class="share-row">
+          <button class="tool" id="copy-code" type="button">انسخ الرمز</button>
+          <button class="tool" id="share-link" type="button">شارك الرابط</button>
+        </div>
+      </section>
+
+      <div class="players-head">
+        <h2>اللاعبين</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <ul class="players" id="players"></ul>
+
+      <p class="waiting" id="waiting"></p>
+
+      <div class="lobby-actions">
+        <button id="start-btn" class="btn primary" hidden>ابدأ التحدي</button>
+        <button id="leave-btn" class="btn">اطلع من الغرفة</button>
+      </div>
+      <p id="err" class="err" role="alert" style="text-align:center"></p>
+    </div>
+
+    <!-- ===== رسائل (التحدي بدأ / الغرفة انقفلت) ===== -->
+    <section id="notice" class="notice-card box" hidden>
+      <h1 id="notice-title"></h1>
+      <p id="notice-text"></p>
+      <a class="btn" href="../rooms/">غرف التحدي</a>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/account.js"></script>
+  <script src="room.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* ===== ستايل ألعاب ديفل المشترك (نفس ستايل تحدي الصور) =====
+   أي صفحة في الموقع تستخدم هذا الملف، فلو غيّرت لون هنا يتغير في كل الألعاب. */
+:root {
+  --paper: #F4EEE2;      /* الخلفية الورقية */
+  --card: #FFFCF5;       /* البطاقات */
+  --ink: #17141F;        /* الحبر: النص والحدود */
+  --muted: #5F5870;      /* النص الثانوي */
+  --sun: #FFD43B;        /* الأصفر */
+  --sun-soft: #FFF1B8;
+  --grape: #9479FF;      /* البنفسجي */
+  --grape-soft: #E6DEFF;
+  --ok: #1FBF74;         /* صح */
+  --bad: #FF5A4C;        /* غلط */
+
+  --f-display: "Alexandria", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  --line: 3px solid var(--ink);
+  --shadow: -5px 5px 0 var(--ink);
+  --shadow-sm: -3px 3px 0 var(--ink);
+  --r: 16px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--grape); outline-offset: 3px; }
+
+/* صندوق بحدود سوداء وظل صلب */
+.box { background: var(--card); border: var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+
+/* الأزرار */
+.btn {
+  display: inline-grid;
+  place-items: center;
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  padding: 14px 22px;
+  background: var(--card);
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 20px;
+  text-decoration: none;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active:not(:disabled) { transform: translate(-3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--sun); }
+.btn.grape { background: var(--grape); }
+
+/* شعار الكلان في دائرة سوداء */
+.clan-logo {
+  flex: none;
+  border-radius: 50%;
+  border: var(--line);
+  background: var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.clan-logo img { width: 82%; height: 82%; object-fit: contain; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

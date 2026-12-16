@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4EEE2">
+  <title>حسابي | ألعاب ديفل</title>
+
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/account.css">
+</head>
+<body>
+  <main class="account-page">
+    <a class="back" href="../">رجوع للألعاب</a>
+
+    <p id="loading" class="hint" style="text-align:center">لحظة...</p>
+
+    <form id="profile-form" class="account-card box" hidden>
+      <h1 id="title">اختر اسمك وأفتارك</h1>
+
+      <div class="preview">
+        <span id="preview-avatar"></span>
+        <span id="preview-name" class="preview-name"></span>
+      </div>
+
+      <div class="field">
+        <label for="username">الاسم</label>
+        <input id="username" maxlength="20" autocomplete="nickname" required>
+        <span class="hint">من 2 إلى 20 حرف. الاسم يطلع في الغرف والليدربورد.</span>
+      </div>
+
+      <div class="field">
+        <span style="font-weight:700">الأفتار</span>
+        <div id="avatar-grid" class="avatar-grid" role="group" aria-label="اختر أفتار"></div>
+      </div>
+
+      <p id="err" class="err" role="alert"></p>
+
+      <div class="row">
+        <button id="save-btn" class="btn primary" type="submit">احفظ</button>
+        <button id="logout-btn" class="btn" type="button">خروج</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/account.js"></script>
+  <script src="profile.js"></script>
+</body>
+</html>

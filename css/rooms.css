@@ -1,0 +1,87 @@
+/* ===== الغرف: سوِّ غرفة، ادخل برمز، صالة الانتظار ===== */
+
+/* ----- صفحة الغرف ----- */
+.rooms-choices { display: grid; gap: 16px; }
+.choice-card { padding: 22px; display: grid; gap: 12px; }
+.choice-card h2 { font-family: var(--f-display); font-weight: 800; font-size: 24px; }
+.choice-card p { color: var(--muted); line-height: 1.7; }
+.choice-card.create { background: var(--sun); }
+.choice-card.create p { color: var(--ink); }
+
+.code-input {
+  width: 100%;
+  border: var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: .3em;
+  text-align: center;
+  text-transform: uppercase;
+  direction: ltr;
+}
+.code-input:focus-visible { outline: 3px solid var(--grape); outline-offset: 2px; }
+.code-input::placeholder { color: #C9C2B4; letter-spacing: .3em; }
+
+.me-line { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-weight: 700; }
+
+/* ----- صالة الانتظار ----- */
+.lobby { gap: 18px; justify-content: flex-start; padding-top: max(64px, calc(env(safe-area-inset-top) + 44px)); }
+
+.lobby-body { display: grid; gap: 18px; }
+.code-card { padding: 20px; display: grid; justify-items: center; gap: 8px; text-align: center; background: var(--sun); }
+.code-label { font-weight: 700; }
+.room-code {
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: clamp(48px, 16vw, 72px);
+  line-height: 1;
+  letter-spacing: .12em;
+  direction: ltr;
+  user-select: all;
+}
+.share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.tool {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.players-head { display: flex; justify-content: space-between; align-items: baseline; }
+.players-head h2 { font-family: var(--f-display); font-weight: 800; font-size: 22px; }
+.count { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.players { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  min-width: 0;
+  animation: join .35s cubic-bezier(.2, 1.5, .4, 1);
+}
+.player.me { background: var(--grape-soft); }
+.player-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.host-badge { font-size: 12px; font-weight: 700; color: var(--muted); }
+@keyframes join { from { transform: scale(.6); opacity: 0; } }
+
+.waiting { text-align: center; color: var(--muted); font-weight: 700; }
+.waiting .dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+.lobby-actions { display: grid; gap: 10px; }
+.lobby-actions .btn.primary { font-size: 24px; padding: 16px; }
+
+/* شاشة "التحدي بدأ" والغرفة المقفلة */
+.notice-card { padding: 28px 22px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.notice-card h1 { font-family: var(--f-display); font-weight: 900; font-size: clamp(30px, 8vw, 42px); }
+.notice-card p { color: var(--muted); line-height: 1.7; }

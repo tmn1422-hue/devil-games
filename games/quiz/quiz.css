@@ -1,0 +1,116 @@
+/* ===== تحدي الأسئلة ===== */
+.app {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+}
+
+.screen { display: none; width: 100%; flex-direction: column; gap: 16px; }
+.screen.active { display: flex; }
+
+.app { position: relative; }
+.back {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  inset-inline-start: 18px;
+  font-weight: 700;
+  color: #5B3FD6;
+  text-underline-offset: 4px;
+}
+
+/* ----- البداية والنهاية ----- */
+#start-screen, #end-screen { justify-content: center; }
+.start-card, .end-card { padding: 28px 22px; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.start-logo { width: 88px; height: 88px; }
+h1 { font-family: var(--f-display); font-weight: 900; font-size: clamp(36px, 9vw, 52px); line-height: 1.15; }
+.lede { color: var(--muted); font-size: 17px; line-height: 1.7; text-wrap: balance; }
+.rules {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun-soft);
+  padding: 4px 16px;
+  font-weight: 700;
+}
+.wide { width: 100%; margin-top: 8px; font-size: 24px; padding: 16px; }
+
+/* ----- الشريط العلوي ----- */
+.hud { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.stat { padding: 8px 12px; display: grid; box-shadow: var(--shadow-sm); }
+.stat-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+.stat-value { font-family: var(--f-display); font-weight: 900; font-size: clamp(20px, 6vw, 26px); line-height: 1.25; white-space: nowrap; }
+#score.bump { animation: bump .35s ease-out; }
+@keyframes bump { 40% { transform: scale(1.25); } }
+.time-stat.low { background: var(--bad); }
+
+/* شريط الوقت */
+.time-bar { height: 18px; border: var(--line); border-radius: 999px; background: var(--card); overflow: hidden; }
+#time-fill { height: 100%; width: 100%; background: var(--sun); border-inline-start: 3px solid var(--ink); }
+.time-bar.low #time-fill { background: var(--bad); }
+
+/* ----- السؤال والإجابات ----- */
+.question {
+  min-height: 140px;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(22px, 5.5vw, 28px);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.answers { display: grid; gap: 12px; }
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  background: var(--card);
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 19px;
+  transition: transform .08s, box-shadow .08s;
+}
+.answer:active:not(:disabled) { transform: translate(-3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.answer .mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--sun-soft);
+  font-family: var(--f-display);
+  font-weight: 800;
+}
+.answer:disabled { cursor: default; opacity: .45; }
+.answer.correct { opacity: 1; background: var(--ok); }
+.answer.wrong { opacity: 1; background: var(--bad); animation: shake .35s; }
+.answer.correct .mark, .answer.wrong .mark { background: var(--card); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.result { min-height: 2.4em; text-align: center; font-family: var(--f-display); font-weight: 800; font-size: 20px; }
+.result.good { color: #0E8A52; }
+.result.bad { color: #C42A1E; }
+.result.warn { color: #8A5A00; }
+
+/* ----- النهاية ----- */
+.end-label { color: var(--muted); font-weight: 700; }
+.final { font-family: var(--f-display); font-weight: 800; font-size: 22px; }
+#final-score {
+  font-weight: 900;
+  font-size: 64px;
+  line-height: 1.1;
+  background: linear-gradient(transparent 55%, var(--sun) 55%, var(--sun) 92%, transparent 92%);
+  padding: 0 6px;
+}
+.end-actions { display: grid; gap: 12px; width: 100%; margin-top: 8px; }

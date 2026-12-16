@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F4EEE2">
+  <meta name="description" content="ألعاب ديفل: ألعاب جماعية لكلان Devil">
+  <title>ألعاب ديفل</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/hub.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <main class="hub">
+
+    <!-- الحساب: زر الدخول أو اسم اللاعب وأفتاره -->
+    <nav class="topbar" id="account" aria-label="الحساب"></nav>
+
+    <header class="hub-head">
+      <div class="clan-logo hub-logo"><img src="assets/clan-logo.png" alt="شعار كلان Devil"></div>
+      <div>
+        <h1>ألعاب ديفل</h1>
+        <p class="lede">اختاروا لعبة، وقسّموا الفرق، وخلّوا التحدي يبدأ.</p>
+      </div>
+    </header>
+
+    <section class="games" aria-label="الألعاب">
+
+      <!-- ===== غرف التحدي (أونلاين) ===== -->
+      <a class="game box" href="rooms/">
+        <span class="live-badge">أونلاين</span>
+        <div class="art art-rooms" aria-hidden="true">
+          <span class="seat s1">😈</span>
+          <span class="seat s2">🐺</span>
+          <span class="seat s3">👑</span>
+          <span class="room-tag">K7Q2M</span>
+        </div>
+        <div class="game-body">
+          <h2>غرف التحدي</h2>
+          <p>سوِّ غرفة برمز، وتحدّوا بعض على نفس الأسئلة. أسرع واحد ياخذ أعلى نقاط.</p>
+          <div class="tags"><span>أونلاين</span><span>لين 12 لاعب</span><span>ليدربورد</span></div>
+          <span class="btn primary play">ادخل الغرف</span>
+        </div>
+      </a>
+
+      <!-- ===== تحدي الصور ===== -->
+      <a class="game box" href="https://claude.ai/artifact/3dhErtAuMRGnLhjttmGpKw" target="_blank" rel="noopener">
+        <div class="art art-photos" aria-hidden="true">
+          <span class="frame f1">🐪</span>
+          <span class="frame f2">🏎️</span>
+        </div>
+        <div class="game-body">
+          <h2>تحدي الصور</h2>
+          <p>تطلع صورة، والفريق اللي عليه الدور يقول وش هي قبل ما يخلص وقته.</p>
+          <div class="tags"><span>فريقين</span><span>شاشة وحدة</span><span>10 فئات</span></div>
+          <span class="btn primary play">العب</span>
+        </div>
+      </a>
+
+      <!-- ===== تحدي الأسئلة ===== -->
+      <a class="game box" href="games/quiz/">
+        <div class="art art-quiz" aria-hidden="true">
+          <span class="qmark">؟</span>
+          <span class="opts"><i>أ</i><i>ب</i><i>ج</i><i>د</i></span>
+        </div>
+        <div class="game-body">
+          <h2>تحدي الأسئلة</h2>
+          <p>أسئلة وألغاز بأربع اختيارات. كل ما جاوبت أسرع أخذت نقاط أكثر.</p>
+          <div class="tags"><span>لاعب واحد</span><span>على الجوال</span><span>رتب ديفل</span></div>
+          <span class="btn grape play">العب</span>
+        </div>
+      </a>
+
+      <!-- ===== لوحة الفئات (قريباً) ===== -->
+      <div class="game box soon" aria-disabled="true">
+        <span class="soon-badge">قريباً</span>
+        <div class="art art-board" aria-hidden="true">
+          <span>200</span><span>200</span><span>200</span>
+          <span>400</span><span>400</span><span>400</span>
+          <span>600</span><span>600</span><span>600</span>
+        </div>
+        <div class="game-body">
+          <h2>لوحة الفئات</h2>
+          <p>فريقين يختارون فئة ونقاط، وكل ما كبرت النقاط صعب السؤال.</p>
+          <div class="tags"><span>فريقين</span><span>شاشة وحدة</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="hub-foot">
+      <button id="install-btn" class="btn" hidden>ثبّت الموقع على جوالك</button>
+      <p>صُنعت لكلان Devil</p>
+    </footer>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/account.js"></script>
+  <script>
+    // الحساب في أعلى الصفحة
+    (async () => {
+      const slot = document.getElementById("account");
+      const profile = await getMyProfile();
+
+      if (!profile) {
+        slot.innerHTML = '<a class="btn discord-sm" href="login/">دخول بديسكورد</a>';
+        return;
+      }
+      // سجل دخول بس ما اختار اسم: وديه يختار
+      if (!profile.username) {
+        location.replace("profile/");
+        return;
+      }
+      const chip = document.createElement("a");
+      chip.className = "player-chip";
+      chip.href = "profile/";
+      chip.appendChild(avatarElement(profile, 40));
+      const name = document.createElement("span");
+      name.textContent = profile.username;
+      chip.appendChild(name);
+      slot.appendChild(chip);
+    })();
+
+    // التثبيت على الجوال
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+    let installPrompt = null;
+    const installBtn = document.getElementById("install-btn");
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installBtn.hidden = false;
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installBtn.hidden = true;
+    });
+  </script>
+</body>
+</html>
