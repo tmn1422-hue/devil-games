@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="../../css/theme.css?v=9">
-  <link rel="stylesheet" href="../../css/stage.css?v=9">
-  <link rel="stylesheet" href="board.css?v=9">
+  <link rel="stylesheet" href="../../css/theme.css?v=10">
+  <link rel="stylesheet" href="../../css/stage.css?v=10">
+  <link rel="stylesheet" href="board.css?v=10">
 </head>
 <body class="stage">
   <main class="bg">
@@ -63,8 +63,17 @@
       <p class="q-turn" id="q-turn" role="status"></p>
       <div class="q-card box">
         <p id="q-text"></p>
-        <figure id="q-photo" hidden><img id="q-img" alt="صورة السؤال"></figure>
+        <p id="q-emoji" dir="ltr" hidden></p>
+        <figure id="q-photo" hidden>
+          <img id="q-img" alt="صورة السؤال">
+          <video id="q-video" playsinline loop muted controls controlslist="nodownload noremoteplayback" disablepictureinpicture aria-label="مقطع السؤال"></video>
+        </figure>
+        <div id="q-sound" hidden>
+          <button type="button" class="btn primary" id="q-play">شغّل الصوت</button>
+          <audio id="q-audio"></audio>
+        </div>
         <p id="q-answer" hidden></p>
+        <p id="q-credit" hidden></p>
       </div>
       <ul class="notes" id="q-notes"></ul>
       <div class="q-aids" id="q-aids"></div>
@@ -88,8 +97,9 @@
     </form>
   </dialog>
 
-  <script src="../photos/photos.js?v=9"></script>
-  <script src="bank.js?v=9"></script>
-  <script src="board.js?v=9"></script>
+  <script src="../photos/photos.js?v=10"></script>
+  <script src="media.js?v=10"></script>
+  <script src="bank.js?v=10"></script>
+  <script src="board.js?v=10"></script>
 </body>
 </html>

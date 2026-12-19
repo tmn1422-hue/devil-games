@@ -158,13 +158,16 @@ function shuffle(list) {
 }
 
 // سؤال من الفئة والمستوى: اللي ما طلع لكم قبل أول، وبدون تكرار صورة داخل نفس اللعبة
-function draw(cat, level, taken) {
-  const photo = (it) => it.key.replace("zoom:", "");
-  const pool = cat.items.filter((it) => it.level === level && !taken.has(photo(it)));
+// media: نبي سؤال فيه صورة أو مقطع (true) أو نص (false). إذا خلص الجديد من النوع المطلوب ناخذ من الثاني
+const fileOf = (it) => it.src || it.video || it.audio || it.key;
+function draw(cat, level, taken, media) {
+  const pool = cat.items.filter((it) => it.level === level && !taken.has(fileOf(it)));
   const seen = new Set(load("seen", []));
   const fresh = pool.filter((it) => !seen.has(it.key));
-  const item = shuffle(fresh.length ? fresh : pool)[0];
-  taken.add(photo(item));
+  const from = fresh.length ? fresh : pool;
+  const same = from.filter((it) => !!it.media === !!media);
+  const item = shuffle(same.length ? same : from)[0];
+  taken.add(fileOf(item));
   return item.key;
 }
 function markSeen(cat, item) {
@@ -175,12 +178,15 @@ function markSeen(cat, item) {
   if (same.every((it) => seen.has(it.key))) same.forEach((it) => it.key !== item.key && seen.delete(it.key));
   store("seen", [...seen]);
 }
-const usedPhotos = () => new Set(S.cells.flat().map((k) => k.replace("zoom:", "")));
+const itemOf = (c, n) => catOf(S.picks[c].id).items.find((it) => it.key === S.cells[c][n]);
+const usedFiles = () => new Set(S.cells.flatMap((row, c) => row.map((k, n) => fileOf(itemOf(c, n)))));
 
 $("start").addEventListener("click", () => {
   S.teams.forEach((t, i) => { t.name = teamName(i); t.score = 0; t.used = []; });
   const taken = new Set();
-  S.cells = S.picks.map((p) => VALUES.map((v) => draw(catOf(p.id), v, taken)));
+  // من كل قيمة سؤالين: واحد نص والثاني صورة أو مقطع، وترتيبهم عشوائي
+  S.cells = S.picks.map((p) => [200, 400, 600].flatMap((v) =>
+    shuffle([true, false]).map((media) => draw(catOf(p.id), v, taken, media))));
   S.done = {};
   S.turn = 0;
   S.pit = false;
@@ -257,7 +263,7 @@ $("confirm").addEventListener("close", () => { if ($("confirm").returnValue === 
 // ===== 3) السؤال =====
 let timer = 0;
 const other = () => 1 - S.turn;
-const currentItem = () => catOf(S.picks[S.q.c].id).items.find((it) => it.key === S.cells[S.q.c][S.q.n]);
+const currentItem = () => itemOf(S.q.c, S.q.n);
 
 function openQuestion(c, n) {
   S.undo = { cell: `${c}-${n}`, turn: S.turn, scores: S.teams.map((t) => t.score), used: S.teams.map((t) => [...t.used]) };
@@ -277,11 +283,7 @@ function drawQuestion() {
   $("q-cat").textContent = catOf(S.picks[q.c].id).name;
   $("q-value").textContent = VALUES[q.n];
   $("q-text").textContent = item.text;
-  $("q-photo").hidden = !item.src;
-  if (item.src) {
-    $("q-img").style.transform = item.zoom && !q.open ? `scale(${item.zoom})` : "";
-    if ($("q-img").getAttribute("src") !== item.src) $("q-img").src = item.src;
-  }
+  drawMedia(item, q);
   $("q-answer").hidden = !q.open;
   $("q-answer").textContent = q.open ? item.answer : "";
 
@@ -325,6 +327,50 @@ function drawQuestion() {
   clearInterval(timer);
   if (!q.open) timer = setInterval(tick, 1000);
 }
+
+// ملف السؤال: صورة أو فيديو أو صوت أو إيموجي
+function drawMedia(item, q) {
+  $("q-emoji").hidden = !item.emoji;
+  $("q-emoji").textContent = item.emoji || "";
+  $("q-photo").hidden = !item.src && !item.video;
+  $("q-img").hidden = !item.src;
+  $("q-video").hidden = !item.video;
+  $("q-sound").hidden = !item.audio;
+  if (item.src) {
+    $("q-img").style.transform = item.zoom && !q.open ? `scale(${item.zoom})` : "";
+    if ($("q-img").getAttribute("src") !== item.src) $("q-img").src = item.src;
+  }
+  if (item.video && $("q-video").getAttribute("src") !== item.video) {
+    $("q-video").src = item.video;
+    $("q-video").play().catch(() => {}); // إذا المتصفح منع التشغيل، الأزرار موجودة
+  }
+  if (item.audio && $("q-audio").getAttribute("src") !== item.audio) {
+    $("q-audio").src = item.audio;
+    $("q-audio").play().catch(() => {});
+  }
+  // اسم المصوّر يطلع مع الجواب بس، عشان ما يكشف شي
+  $("q-credit").hidden = !q.open || !item.by;
+  $("q-credit").innerHTML = "";
+  if (q.open && item.by) {
+    const a = el("a", "", `المصدر: ${item.by} · ${item.lic}`);
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    $("q-credit").appendChild(a);
+  }
+}
+function stopMedia() {
+  ["q-video", "q-audio"].forEach((id) => { $(id).pause(); $(id).removeAttribute("src"); $(id).load(); });
+  $("q-img").removeAttribute("src");
+}
+$("q-play").addEventListener("click", () => {
+  const a = $("q-audio");
+  if (a.paused) a.play().catch(() => {});
+  else a.pause();
+});
+["play", "pause", "ended"].forEach((e) => $("q-audio").addEventListener(e, () => {
+  $("q-play").textContent = $("q-audio").paused ? "شغّل الصوت" : "وقف الصوت";
+}));
 
 function setPhase(phase) {
   S.q.phase = phase;
@@ -373,21 +419,22 @@ $("clock").addEventListener("click", () => {
   drawClock();
 });
 
-// لو الصورة ما حمّلت نبدلها بغيرها
-$("q-img").addEventListener("error", () => {
+// لو الصورة أو المقطع ما حمّل نبدله بغيره
+["q-img", "q-video", "q-audio"].forEach((id) => $(id).addEventListener("error", () => {
   const q = S.q;
-  if (!q || q.open || S.step !== "question") return;
+  if (!q || q.open || S.step !== "question" || !$(id).getAttribute("src")) return;
   const cat = catOf(S.picks[q.c].id);
   q.swaps = (q.swaps || 0) + 1;
   if (q.swaps > 3) {
-    $("q-text").textContent = "الصورة ما حمّلت. تأكد من النت، وبعدها ارجع للوحة.";
+    $("q-text").textContent = "الملف ما حمّل. تأكد من النت، وبعدها ارجع للوحة.";
     q.paused = true;
     drawClock();
     return;
   }
-  S.cells[q.c][q.n] = draw(cat, VALUES[q.n], usedPhotos());
+  S.cells[q.c][q.n] = draw(cat, VALUES[q.n], usedFiles(), true);
+  markSeen(cat, currentItem());
   drawQuestion();
-});
+}));
 
 function settle(team, sign) {
   const q = S.q, value = VALUES[q.n];
@@ -399,7 +446,7 @@ function settle(team, sign) {
   S.done[`${q.c}-${q.n}`] = team;
   S.turn = other();
   S.q = null;
-  $("q-img").removeAttribute("src");
+  stopMedia();
   show(Object.keys(S.done).length === 36 ? "end" : "board");
 }
 
