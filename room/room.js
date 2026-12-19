@@ -103,6 +103,7 @@ function renderPlayers(players) {
   const iAmHost = room.host_id === me.id;
   $("start-btn").hidden = !iAmHost;
   $("length").hidden = !iAmHost;
+  $("game-pick").hidden = !iAmHost;
   $("waiting").innerHTML = "";
   if (iAmHost) {
     $("waiting").textContent = players.length < 2
@@ -157,6 +158,14 @@ function pickLength(n) {
 $("length").addEventListener("click", (e) => { if (e.target.dataset.n) pickLength(Number(e.target.dataset.n)); });
 pickLength(90);
 
+let roundGame = "photos";
+function pickGame(game) {
+  roundGame = game;
+  [...$("game-pick").children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.game === game));
+}
+$("game-pick").addEventListener("click", (e) => { if (e.target.dataset.game) pickGame(e.target.dataset.game); });
+pickGame("photos");
+
 $("again").addEventListener("click", async () => {
   $("again").disabled = true;
   await sb.rpc("back_to_lobby", { p_code: code });
@@ -166,7 +175,7 @@ $("again").addEventListener("click", async () => {
 
 $("start-btn").addEventListener("click", async () => {
   $("start-btn").disabled = true;
-  const { error } = await sb.rpc("start_room", { p_code: code, p_seconds: roundSeconds });
+  const { error } = await sb.rpc("start_room", { p_code: code, p_seconds: roundSeconds, p_game: roundGame });
   $("start-btn").disabled = false;
   if (error) $("err").textContent = roomErrorText(error);
   else refresh();

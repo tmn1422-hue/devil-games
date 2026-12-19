@@ -1,4 +1,4 @@
-// لعبة الغرفة: نفس الصور للكل، واللي يجاوب أكثر خلال الوقت يفوز.
+// لعبة الغرفة: نفس الصور أو الأسئلة للكل، واللي يجاوب أكثر خلال الوقت يفوز.
 // المتصفح يصحح عشان الرد يكون فوري، والسيرفر يصحح من جديد وهو اللي يحسب النقاط.
 // room.js ينادي RoomGame.update كل ما تغيّر شي في الغرفة.
 
@@ -7,6 +7,12 @@ const RoomGame = (() => {
   const photos = new Map();
   PHOTO_CATS.forEach((c) => c.items.forEach((it) => photos.set(it.src.replace(/^images\/|\.jpg$/g, ""), it)));
 
+  const questions = new Map();
+  QUIZ_CATS.forEach((c) => c.items.forEach((q, n) => questions.set(c.id + "-" + n, q)));
+  const MARKS = ["أ", "ب", "ج", "د"];
+  const AFTER_RIGHT = 600, AFTER_WRONG = 3000;   // الغلط يكلفك وقت، عشان التخمين ما يفيد
+
+  let quiz = false;        // الجولة أسئلة ولا صور
   let offset = null;       // فرق ساعة الجهاز عن ساعة السيرفر
   let current = null;      // وقت بداية الجولة الحالية (عشان نعرف الجولة الجديدة)
   let items = [];
@@ -41,7 +47,11 @@ const RoomGame = (() => {
   async function begin(room, players) {
     current = room.starts_at;
     const round = current;
-    items = room.items.map((id) => photos.get(id));
+    quiz = room.game === "quiz";
+    items = room.items.map((id) => (quiz ? questions : photos).get(id));
+    $("photo-ui").hidden = quiz;
+    $("skip").hidden = quiz;
+    $("quiz-ui").hidden = !quiz;
     const mine = players.find((p) => p.player_id === me.id);
     right = mine ? mine.score : 0;
     idx = Number(sessionStorage.getItem("dg:room:" + round) || 0);    // لو حدّث الصفحة يكمل من مكانه
@@ -103,6 +113,7 @@ const RoomGame = (() => {
   }
 
   function preload() {
+    if (quiz) return;
     items.slice(idx, idx + 4).forEach((it) => { if (it) new Image().src = "../games/photos/" + it.src; });
   }
 
@@ -110,16 +121,59 @@ const RoomGame = (() => {
     sessionStorage.setItem("dg:room:" + current, idx);
     if (idx >= items.length) {
       locked = true;
-      $("game-msg").textContent = "خلصت كل الصور! انتظر الباقين.";
+      $("game-msg").textContent = `خلصت كل ${quiz ? "الأسئلة" : "الصور"}! انتظر الباقين.`;
       return;
     }
-    $("pic-no").textContent = `الصورة ${idx + 1}`;
+    $("pic-no").textContent = `${quiz ? "السؤال" : "الصورة"} ${idx + 1}`;
+    if (quiz) { showQuestion(items[idx]); return; }
     $("answer").value = "";
     $("pic").onerror = next;
     $("pic").src = "../games/photos/" + items[idx].src;
     locked = false;
     $("answer").focus();
     preload();
+  }
+
+  function showQuestion([text, answer, ...wrong]) {
+    const choices = [answer, ...wrong];
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    $("game-msg").textContent = "";
+    $("question").textContent = text;
+    $("answers").innerHTML = "";
+    choices.forEach((choice, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "answer";
+      const mark = document.createElement("span");
+      mark.className = "mark";
+      mark.textContent = MARKS[i];
+      const label = document.createElement("span");
+      label.textContent = choice;
+      button.append(mark, label);
+      button.addEventListener("click", () => choose(button, choice, answer));
+      $("answers").appendChild(button);
+    });
+    locked = false;
+  }
+
+  function choose(button, choice, answer) {
+    if (locked) return;
+    locked = true;
+    const round = current;
+    const ok = choice === answer;
+    [...$("answers").children].forEach((b) => {
+      b.disabled = true;
+      if (b.lastChild.textContent === answer) b.classList.add("correct");
+    });
+    if (!ok) button.classList.add("wrong");
+    $("game-msg").textContent = ok ? "صح!" : "غلط! السؤال الجاي بعد 3 ثواني";
+    if (ok) $("my-score").textContent = ++right;
+    send(round, idx, choice);
+    sessionStorage.setItem("dg:room:" + round, idx + 1);   // لو حدّث الصفحة ما يرجع لنفس السؤال
+    setTimeout(() => { if (current === round && now() < endsAt) next(); }, ok ? AFTER_RIGHT : AFTER_WRONG);
   }
 
   function next() {

@@ -1,5 +1,6 @@
 /* ===== لعبة الغرفة ===== */
 .length { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.length.two { grid-template-columns: 1fr 1fr; }
 .length button { color: var(--ink); border: var(--line); border-radius: 12px; background: var(--card); padding: 10px; font-weight: 700; }
 .length button[aria-pressed="true"] { background: var(--sun); }
 
@@ -18,3 +19,4 @@
 .rg-answer input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .rg-msg { text-align: center; font-weight: 700; min-height: 1.5em; color: var(--on-night-muted); }
 .rg-skip { justify-self: center; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; background: none; color: var(--on-night); padding: 8px 18px; font-weight: 700; text-decoration: none; }
+.rg-question { padding: 20px 16px; min-height: 110px; display: grid; place-items: center; text-align: center; text-wrap: balance; font-family: var(--f-display); font-size: clamp(22px, 5.5vw, 28px); line-height: 1.5; }

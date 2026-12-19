@@ -1,0 +1,35 @@
+/* ===== اختيارات السؤال: تستخدمها صفحة الأسئلة والغرف ===== */
+.answers { display: grid; gap: 12px; }
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+  border: var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  background: var(--card);
+  padding: 12px 14px;
+  font-weight: 700;
+  font-size: 19px;
+  transition: transform .08s, box-shadow .08s;
+}
+.answer:active:not(:disabled) { transform: translate(-3px, 3px); box-shadow: 0 0 0 var(--ink); }
+.answer .mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--sun-soft);
+  font-family: var(--f-display);
+  font-weight: 800;
+}
+.answer:disabled { cursor: default; opacity: .45; }
+.answer.correct { opacity: 1; background: var(--ok); }
+.answer.wrong { opacity: 1; background: var(--bad); animation: shake .35s; }
+.answer.correct .mark, .answer.wrong .mark { background: var(--card); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
