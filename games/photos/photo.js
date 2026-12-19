@@ -1,8 +1,8 @@
 // تحدي الصور: تطلع صورة واللاعب يكتب وش هي. لاعب واحد.
-// النقاط: 50 + حسب السرعة لين 100. التلميح ينصّف النقاط.
+// الجولة وقت واحد (60 أو 90 أو 120 ثانية)، والنتيجة عدد الصور اللي جاوبها صح.
 
 (() => {
-  const SECONDS = 20;
+  const HINT_COST = 5;   // التلميح ينقص 5 ثواني
   const $ = (id) => document.getElementById(id);
   const CATS = (window.PHOTO_CATS || []).filter((c) => c.items.length);
 
@@ -20,7 +20,8 @@
          .replace(/[ً-ٰٟـ]/g, "")
          .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
     return s.split(/[\s\-_.,،؛:!?؟"'()/]+/).filter(Boolean)
-      .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w));
+      .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w))
+      .map((w) => (w === "طايره" ? "طياره" : w));
   }
 
   function distance(a, b) {
@@ -56,6 +57,26 @@
     };
   }
 
+  const set = (text) => new Set(words(text));
+
+  // كلمات عامة ما تكفي لحالها، لأنها ما تقول وش الشي بالضبط
+  const NEVER_ALONE = set(`
+    برج أبراج جبل قصر ملعب استاد تمثال جسر قلعة مسجد جامع متحف مبنى معبد نافورة كاتدرائية كنيسة
+    قوس بوابة ساعة هرم دار عين نصب لافتة بلد مركز مدينة حديقة سوق شجرة فوهة قديس سان أبو الملك
+    السلطان لندن دبي جدة الكويت قطر البحرين الدوحة مسقط أبوظبي سيدني بالدوحة بالكويت بجدة البيت الشيخ الدين
+    محمد ياسر علي ديفيد مايكل كيفين روبرت لويس عبدالله مين
+    كرة لعبة سباق ركوب سيارة عربة حاملة حمار فرس وحيد بان كيك مكينة لوح
+    نهر خليج صخرة بحر درب شلالات الفئة موديل كلاس`);
+
+  // كلمات وصف: ما تكفي إذا جت بعد الاسم، مثل "أصلع" في "نسر أصلع"
+  const DESCRIPTION = set(`
+    أصلع قطبي بني عربي عربية وحشي مرقط النهر القرن
+    العظيم المائل الأبيض الأزرق الذهبية الشرقية الكبير الوطني الإسلامي الفن التجاري الدولي الرياضية السلطانية
+    الأمريكية الطاولة طائرة الثلج الجليد العالم القدم
+    مقلي مقلية سفر حريق أسنان سقف خبز قهوة صحون ضغط تقطيع شاي ملابس كهربائية كهربائي
+    سياحية دورين شوكية أربع كفرات قولف جبلي مغناطيسي بخاري حربية شراعية مائية فضاء طائرات حاويات
+    جليدي جليدية مرجانية رملية حارة حار ثلجي بركانية الشمس السابعة طبيعي`);
+
   function isCorrect(input, item) {
     const typed = words(input).join("");
     if (typed.length < 2) return false;
@@ -65,19 +86,24 @@
       if (close(typed, words(answer).join(""))) return true;
     }
 
-    // جزء من الاسم يكفي إذا كان هو المهم: "ايفل" بدل "برج إيفل"، "سور الصين" بدل "سور الصين العظيم"
+    // ما يلزم الاسم كامل: "نسر" بدل "نسر أصلع"، و"إيفل" بدل "برج إيفل"، و"كامري" بدل "تويوتا كامري"
     for (const answer of v.arabic) {
       const w = words(answer);
-      const total = w.join("").length;
       if (w.length < 2) continue;
+
+      // كلمة وحدة
       for (let i = 0; i < w.length; i++) {
-        for (let j = i + 1; j <= w.length; j++) {
-          if (j - i === w.length) continue;
-          const single = j - i === 1;
-          if (single && j !== w.length) continue;      // كلمة وحدة: بس لو كانت الأخيرة
+        if (NEVER_ALONE.has(w[i]) || (i > 0 && DESCRIPTION.has(w[i]))) continue;
+        if (w[i].length < 3 && w[i] !== "دب") continue;
+        if (w[i].length >= 5 ? !NEVER_ALONE.has(typed) && close(typed, w[i]) : typed === w[i]) return true;
+      }
+
+      // كلمتين ورا بعض أو أكثر، بشرط تغطي أغلب الاسم
+      const total = w.join("").length;
+      for (let i = 0; i < w.length; i++) {
+        for (let j = i + 2; j <= w.length; j++) {
           const part = w.slice(i, j).join("");
-          const need = single ? 0.45 : 0.55;
-          if (part.length >= 3 && part.length / total >= need && close(typed, part)) return true;
+          if (part.length / total >= 0.5 && close(typed, part)) return true;
         }
       }
     }
@@ -87,7 +113,8 @@
   // ===== الإعدادات =====
   let chosen = new Set(store.get("cats", CATS.map((c) => c.id)).filter((id) => CATS.some((c) => c.id === id)));
   if (!chosen.size) chosen = new Set(CATS.map((c) => c.id));
-  let rounds = store.get("rounds", 10);
+  let seconds = store.get("seconds", 60);
+  if (![60, 90, 120].includes(seconds)) seconds = 60;
 
   function renderSetup() {
     const box = $("cats");
@@ -113,11 +140,11 @@
       box.appendChild(b);
     });
     $("toggle-all").textContent = chosen.size === CATS.length ? "شيل الكل" : "اختر الكل";
-    [...$("rounds").children].forEach((b) => b.setAttribute("aria-checked", Number(b.dataset.n) === rounds));
+    [...$("seconds").children].forEach((b) => b.setAttribute("aria-checked", Number(b.dataset.n) === seconds));
 
-    const best = store.get("best", 0);
+    const best = store.get("best:" + seconds, 0);
     $("best").hidden = !best;
-    $("best").textContent = `أعلى نتيجة لك: ${best} نقطة`;
+    $("best").textContent = `أعلى نتيجة لك في ${seconds} ثانية: ${best} صح`;
   }
 
   $("toggle-all").addEventListener("click", () => {
@@ -125,11 +152,11 @@
     store.set("cats", [...chosen]);
     renderSetup();
   });
-  $("rounds").addEventListener("click", (e) => {
+  $("seconds").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    rounds = Number(b.dataset.n);
-    store.set("rounds", rounds);
+    seconds = Number(b.dataset.n);
+    store.set("seconds", seconds);
     renderSetup();
   });
 
@@ -150,6 +177,8 @@
     return arr;
   }
 
+  const shortName = (item) => item.a.replace(/\(.*?\)/g, " ").trim();
+
   function startGame() {
     if (!chosen.size) {
       $("setup-err").textContent = "اختر فئة وحدة على الأقل.";
@@ -158,66 +187,78 @@
     $("setup-err").textContent = "";
     const pool = [];
     CATS.filter((c) => chosen.has(c.id)).forEach((c) => c.items.forEach((it) => pool.push({ ...it, cat: c.name })));
-    G = { list: shuffle(pool).slice(0, rounds), i: 0, score: 0, results: [] };
+    G = { list: shuffle(pool), i: 0, right: 0, results: [], seconds, left: seconds, running: false, locked: true };
     $("score").textContent = 0;
+    drawTimer();
     show("play");
-    showRound();
+    showPhoto();
+    startClock(G);
   }
 
-  function showRound() {
-    const item = G.list[G.i];
-    G.locked = true;      // ما نبدأ الوقت لين تنزل الصورة
-    G.hint = false;
-    $("count").textContent = `صورة ${G.i + 1} من ${G.list.length}`;
-    $("cat-tag").textContent = item.cat;
-    $("verdict").hidden = true;
-    $("credit").textContent = "";
-    $("feedback").textContent = "";
-    $("feedback").className = "feedback";
-    $("answer").value = "";
-    $("answer").disabled = false;
-    $("hint").disabled = false;
-    $("skip").disabled = false;
-    setTimer(1);
-
-    const pic = $("pic");
-    pic.onload = () => {
-      G.locked = false;
-      G.start = performance.now();
-      $("answer").focus();
-      loop();
-    };
-    pic.onerror = () => { G.i++; next(); };   // صورة ما نزلت: نتخطاها
-    pic.src = item.src;
-
-    // نجهز الصورة الجاية
-    const after = G.list[G.i + 1];
-    if (after) new Image().src = after.src;
-  }
-
-  function setTimer(fraction) {
-    const left = Math.max(0, fraction * SECONDS);
-    $("timebar").style.transform = `scaleX(${fraction})`;
-    const low = left <= 5;
+  function drawTimer() {
+    const low = G.left <= 10;
+    $("timebar").style.transform = `scaleX(${G.left / G.seconds})`;
     $("timebar").classList.toggle("low", low);
     $("secs").classList.toggle("low", low);
-    $("secs").textContent = Math.ceil(left);
+    $("secs").textContent = Math.ceil(G.left);
   }
 
-  function remaining() {
-    return Math.max(0, SECONDS - (performance.now() - G.start) / 1000);
-  }
-
-  function loop() {
+  // الوقت يوقف بس وقت تحميل الصورة وبعد الجواب الصح
+  function startClock(game) {
     cancelAnimationFrame(raf);
-    const step = () => {
-      if (!G || G.locked) return;
-      const left = remaining();
-      setTimer(left / SECONDS);
-      if (left <= 0) return reveal(false);
+    let last = performance.now();
+    const step = (now) => {
+      if (G !== game) return;
+      if (game.running) {
+        game.left = Math.max(0, game.left - Math.max(0, now - last) / 1000);
+        drawTimer();
+        if (game.left <= 0) return timeUp();
+      }
+      last = now;
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
+  }
+
+  // خانة الكتابة ما نقفلها، عشان كيبورد الجوال ما يتسكر بين الصور
+  function setControls(on) {
+    ["hint", "skip"].forEach((id) => ($(id).disabled = !on));
+  }
+  document.querySelectorAll("#play .answer button, #hint, #skip").forEach((b) =>
+    b.addEventListener("mousedown", (e) => e.preventDefault()));
+
+  function say(text, kind = "") {
+    $("feedback").textContent = text;
+    $("feedback").className = ("feedback " + kind).trim();
+  }
+
+  function showPhoto() {
+    const game = G;
+    const item = game.list[game.i];
+    game.locked = true;
+    game.running = false;
+    setControls(false);
+    $("cat-tag").textContent = item.cat;
+    $("count").textContent = `الصورة ${game.i + 1}`;
+    $("verdict").hidden = true;
+    $("credit").textContent = "";
+    say("");
+    $("answer").value = "";
+
+    const pic = $("pic");
+    pic.onload = () => {
+      if (G !== game) return;
+      game.locked = false;
+      game.running = true;
+      setControls(true);
+      $("answer").focus();
+    };
+    pic.onerror = () => { if (G === game) next(game); };   // صورة ما نزلت: نتخطاها
+    pic.src = item.src;
+
+    // نجهز الصورة الجاية
+    const after = game.list[game.i + 1];
+    if (after) new Image().src = after.src;
   }
 
   $("answer-form").addEventListener("submit", (e) => {
@@ -225,31 +266,21 @@
     if (!G || G.locked) return;
     const value = $("answer").value.trim();
     if (!value) return;
-    const item = G.list[G.i];
+    if (isCorrect(value, G.list[G.i])) return reveal(true);
 
-    if (isCorrect(value, item)) {
-      let points = Math.round(50 + 50 * (remaining() / SECONDS));
-      if (G.hint) points = Math.round(points / 2);
-      reveal(true, points);
-    } else {
-      const form = $("answer-form");
-      form.classList.remove("shake");
-      void form.offsetWidth;
-      form.classList.add("shake");
-      $("feedback").textContent = "مو هذا، جرّب مرة ثانية";
-      $("feedback").className = "feedback bad";
-      $("answer").select();
-    }
+    const form = $("answer-form");
+    form.classList.remove("shake");
+    void form.offsetWidth;
+    form.classList.add("shake");
+    say("مو هذا، جرّب مرة ثانية", "bad");
+    $("answer").select();
   });
 
   $("hint").addEventListener("click", () => {
-    if (!G || G.locked || G.hint) return;
-    G.hint = true;
+    if (!G || G.locked) return;
     $("hint").disabled = true;
-    const main = G.list[G.i].a.replace(/\(.*?\)/g, " ").trim();
-    const pattern = main.split(/\s+/).map((w) => w[0] + " _".repeat(w.length - 1)).join("    ");
-    $("feedback").textContent = pattern;
-    $("feedback").className = "feedback hint";
+    G.left = Math.max(0, G.left - HINT_COST);
+    say(shortName(G.list[G.i]).split(/\s+/).map((w) => w[0] + " _".repeat(w.length - 1)).join("    "), "hint");
     $("answer").focus();
   });
 
@@ -257,22 +288,20 @@
     if (G && !G.locked) reveal(false);
   });
 
-  function reveal(ok, points = 0) {
-    G.locked = true;
-    cancelAnimationFrame(raf);
-    const item = G.list[G.i];
-    G.score += points;
-    G.results.push({ item, ok, points });
-    $("score").textContent = G.score;
-    $("answer").disabled = true;
-    $("hint").disabled = true;
-    $("skip").disabled = true;
-    $("feedback").textContent = "";
+  function reveal(ok) {
+    const game = G;
+    const item = game.list[game.i];
+    game.locked = true;
+    game.running = !ok;      // التخطي ياكل من الوقت
+    if (ok) game.right++;
+    game.results.push({ item, ok });
+    $("score").textContent = game.right;
+    setControls(false);
+    say("");
 
     const v = $("verdict");
     v.className = "verdict " + (ok ? "ok" : "miss");
-    v.innerHTML = "";
-    v.append(ok ? `صح! +${points}` : item.a.replace(/\(.*?\)/g, "").trim());
+    v.textContent = ok ? "صح!" : shortName(item);
     const small = document.createElement("small");
     small.textContent = ok ? item.a : "هذا كان الجواب";
     v.appendChild(small);
@@ -289,27 +318,39 @@
       $("credit").appendChild(a);
     }
 
-    setTimeout(() => { G.i++; next(); }, ok ? 1400 : 2200);
+    setTimeout(() => next(game), ok ? 700 : 1200);
   }
 
-  function next() {
-    if (G.i < G.list.length) showRound();
+  function next(game) {
+    if (G !== game) return;   // الجولة انتهت أو بدأت غيرها
+    game.i++;
+    if (game.i < game.list.length) showPhoto();
     else finish();
   }
 
-  function finish() {
-    const right = G.results.filter((r) => r.ok).length;
-    const best = store.get("best", 0);
-    const record = G.score > best;
-    if (record) store.set("best", G.score);
+  function timeUp() {
+    // الصورة اللي خلص الوقت عليها تطلع في الملخص
+    if (!G.locked) G.results.push({ item: G.list[G.i], ok: false });
+    finish();
+  }
 
-    $("end-score").textContent = G.score;
-    $("end-sub").textContent = `جاوبت ${right} من ${G.results.length} صح`;
-    $("end-best").textContent = record && G.score > 0 ? "رقم قياسي جديد! 🔥" : best ? `أعلى نتيجة لك: ${best}` : "";
+  function finish() {
+    const game = G;
+    G = null;
+    cancelAnimationFrame(raf);
+    setControls(false);
+    const key = "best:" + game.seconds;
+    const best = store.get(key, 0);
+    const record = game.right > best;
+    if (record) store.set(key, game.right);
+
+    $("end-score").textContent = game.right;
+    $("end-sub").textContent = `خلال ${game.seconds} ثانية، من ${game.results.length} صورة`;
+    $("end-best").textContent = record ? "رقم قياسي جديد! 🔥" : best ? `أعلى نتيجة لك في ${game.seconds} ثانية: ${best}` : "";
 
     const list = $("recap");
     list.innerHTML = "";
-    G.results.forEach((r) => {
+    game.results.forEach((r) => {
       const li = document.createElement("li");
       li.className = r.ok ? "ok" : "miss";
       const img = document.createElement("img");
@@ -317,7 +358,7 @@
       img.alt = "";
       img.loading = "lazy";
       const span = document.createElement("span");
-      span.textContent = r.item.a.replace(/\(.*?\)/g, "").trim();
+      span.textContent = shortName(r.item);
       li.append(img, span);
       list.appendChild(li);
     });
@@ -329,7 +370,7 @@
   $("change").addEventListener("click", () => { renderSetup(); show("setup"); });
   $("quit").addEventListener("click", () => {
     if (!confirm("تنهي الجولة؟")) return;
-    G.locked = true;
+    G = null;
     cancelAnimationFrame(raf);
     renderSetup();
     show("setup");
