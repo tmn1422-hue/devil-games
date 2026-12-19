@@ -1,13 +1,13 @@
-/* ===== المسرح: الخلفية الغامقة بالنجوم وشعاع النور =====
-   تستخدمه الصفحة الرئيسية وتحدي الصور. يجي بعد theme.css ويغيّر الألوان للغامق. */
+/* ===== صالة ديفل: الجدار العنابي بنقشة القرون ولمبة السقف =====
+   كل صفحات الموقع تستخدمه (class="stage" على body). يجي بعد باقي ملفات الشكل المشتركة. */
 .stage {
-  --night: #15111E;
-  --night-2: #211B2E;
-  --night-3: #2C2440;
-  --on-night: #F6F1FF;
-  --on-night-muted: #B7AECB;
-  --teal: #2EC4B6;
-  --coral: #FF7A59;
+  --night: #3A0B18;
+  --night-2: #280710;
+  --night-3: #541526;
+  --on-night: #FFEFD9;
+  --on-night-muted: #E3B7AC;
+  --teal: #27B8A4;
+  --coral: #FF6A3D;
 
   background: var(--night);
   color: var(--on-night);
@@ -18,67 +18,63 @@
   isolation: isolate;
 }
 
-/* شعاع النور من وسط الصفحة */
+/* ورق الجدار: قرون ديفل */
 .stage::before {
   content: "";
   position: fixed;
-  inset: -50vmax;
+  inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 212, 59, .30) 0, rgba(255, 170, 40, .12) 18%, transparent 45%),
-    repeating-conic-gradient(from 0deg at 50% 50%,
-      rgba(255, 212, 59, .10) 0deg 5deg, transparent 5deg 15deg);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 48%);
-          mask-image: radial-gradient(circle at 50% 50%, #000 0, rgba(0, 0, 0, .55) 22%, transparent 48%);
-  animation: rays-turn 140s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='%23FF8A6B' fill-opacity='.085'%3E%3Cpath id='h' d='M8 10c-1 14 6 22 16 24 10-2 17-10 16-24-3 8-8 12-16 12S11 18 8 10z'/%3E%3Cpath d='M56 58c-1 14 6 22 16 24 10-2 17-10 16-24-3 8-8 12-16 12s-13-4-16-12z'/%3E%3C/g%3E%3C/svg%3E");
   pointer-events: none;
 }
-@keyframes rays-turn { to { transform: rotate(360deg); } }
-
-/* النجوم */
+/* نور لمبة السقف */
 .stage::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, .7), transparent),
-    radial-gradient(1px 1px at 68% 12%, rgba(255, 255, 255, .6), transparent),
-    radial-gradient(1.5px 1.5px at 85% 64%, rgba(255, 255, 255, .5), transparent),
-    radial-gradient(1px 1px at 30% 80%, rgba(255, 255, 255, .5), transparent),
-    radial-gradient(1px 1px at 47% 44%, rgba(255, 255, 255, .35), transparent),
-    radial-gradient(1.5px 1.5px at 92% 28%, rgba(255, 255, 255, .55), transparent);
-  background-size: 340px 340px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% -8%, rgba(255, 176, 84, .34), transparent 70%),
+    linear-gradient(transparent 55%, rgba(20, 3, 8, .5));
   pointer-events: none;
 }
 
 .stage a { color: inherit; }
 
-/* أزرار على الخلفية الغامقة */
-.stage .btn { color: var(--ink); }
+/* أزرار على الجدار */
+.stage .btn { color: var(--ink); font-size: 22px; line-height: 1.25; }
+.stage .btn.discord, .stage .btn.discord-sm { color: #fff; }
 .stage .btn.ghost {
   background: transparent;
   color: var(--on-night);
-  border-color: rgba(255, 255, 255, .25);
+  border-color: rgba(255, 239, 217, .35);
   box-shadow: none;
 }
-.stage .btn.ghost:hover { border-color: rgba(255, 255, 255, .5); }
+.stage .btn.ghost:hover { border-color: var(--on-night); }
 
-/* رابط الرجوع في أعلى صفحات الألعاب */
-.stage-back {
+/* رابط الرجوع */
+.stage-back, .stage .back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--on-night-muted);
+  color: var(--on-night);
   font-weight: 700;
   text-decoration: none;
   padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, .16);
+  border: 2px solid rgba(255, 239, 217, .25);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .04);
+  background: var(--night-2);
 }
-.stage-back:hover { color: var(--on-night); border-color: rgba(255, 255, 255, .35); }
+.stage-back:hover, .stage .back:hover { border-color: var(--on-night); }
 
-@media (prefers-reduced-motion: reduce) {
-  .stage::before { animation: none; }
-}
+/* نصوص كانت على خلفية فاتحة، وصارت على الجدار */
+.stage .waiting, .stage .count, .stage .me-line, .stage .q-cat, .stage > main > .hint { color: var(--on-night-muted); }
+.stage .result.good { color: #5FE3A1; }
+.stage .result.bad { color: #FF9B8C; }
+.stage .result.warn { color: var(--sun); }
+/* الكروت الفاتحة كلامها غامق */
+.stage .box, .stage .player, .stage .answer, .stage dialog { color: var(--ink); }
+.stage .lobby-body > .err, .stage .rooms-choices > .err { color: #FF9B8C; }
+
+/* مكان زر الرجوع، عشان ما يركب على الكرت في الشاشات القصيرة */
+.stage .account-page { padding-top: calc(max(20px, env(safe-area-inset-top)) + 60px); }

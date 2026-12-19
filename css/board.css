@@ -36,7 +36,7 @@
   background: var(--night-2);
 }
 .rows .row.top .place { color: var(--sun); }
-.rows .row.me { border-color: var(--sun); background: #3A3016; }
+.rows .row.me { border-color: var(--sun); background: #5E3512; }
 .place { min-width: 1.6em; text-align: center; font-family: var(--f-display); font-weight: 900; font-size: 20px; }
 .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .score { white-space: nowrap; color: var(--on-night-muted); font-size: 14px; }

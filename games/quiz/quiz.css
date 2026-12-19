@@ -15,9 +15,6 @@
   position: absolute;
   top: max(20px, env(safe-area-inset-top));
   inset-inline-start: 18px;
-  font-weight: 700;
-  color: #5B3FD6;
-  text-underline-offset: 4px;
 }
 
 /* ----- البداية والنهاية ----- */

@@ -63,7 +63,6 @@ async function refresh() {
   if (!players) return;
   const view = room.status === "lobby" ? "lobby" : room.status === "playing" ? "game" : "results";
   ["lobby", "game", "results"].forEach((id) => ($(id).hidden = id !== view));
-  document.body.classList.toggle("stage", view !== "lobby");
   if (view === "lobby") renderPlayers(players);
   else RoomGame.update(room, players);
 }
@@ -143,7 +142,6 @@ function showNotice(title, text) {
   if (channel) sb.removeChannel(channel);
   $("loading").hidden = true;
   ["lobby", "game", "results"].forEach((id) => ($(id).hidden = true));
-  document.body.classList.remove("stage");
   $("notice-title").textContent = title;
   $("notice-text").textContent = text;
   $("notice").hidden = false;

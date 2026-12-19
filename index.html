@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#15111E">
+  <meta name="theme-color" content="#3A0B18">
   <meta name="description" content="ألعاب ديفل: ألعاب لكلان Devil">
+  <meta property="og:title" content="ألعاب ديفل">
+  <meta property="og:description" content="تحدي الصور، وتحدي الأسئلة، وغرف تلعبونها مع بعض.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tmn1422-hue.github.io/devil-games/">
+  <meta property="og:image" content="https://tmn1422-hue.github.io/devil-games/icons/icon-512.png">
   <title>ألعاب ديفل</title>
 
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,12 +18,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="css/theme.css?v=5">
-  <link rel="stylesheet" href="css/account.css?v=5">
-  <link rel="stylesheet" href="css/stage.css?v=5">
-  <link rel="stylesheet" href="css/hub.css?v=5">
+  <link rel="stylesheet" href="css/theme.css?v=6">
+  <link rel="stylesheet" href="css/account.css?v=6">
+  <link rel="stylesheet" href="css/stage.css?v=6">
+  <link rel="stylesheet" href="css/hub.css?v=6">
 </head>
 <body class="stage">
   <main class="hub">
@@ -33,20 +38,15 @@
 
     <h1 class="hub-title">وش نلعب اليوم؟</h1>
 
-    <section class="shelf" id="shelf" aria-roledescription="رف الألعاب" aria-label="الألعاب">
-      <button class="arrow prev" id="prev" type="button" aria-label="اللعبة السابقة">›</button>
-      <ul class="boxes" id="boxes"></ul>
-      <button class="arrow next" id="next" type="button" aria-label="اللعبة الجاية">‹</button>
+    <section class="today" aria-labelledby="today-title">
+      <h2 id="today-title">أبطال اليوم</h2>
+      <ol id="today-list"></ol>
+      <a href="games/photos/">العب تحدي اليوم</a>
+      <a href="leaderboard/">الليدربورد</a>
     </section>
 
-    <section class="pick">
-      <p class="pick-desc" id="pick-desc" aria-live="polite"></p>
-      <div class="pick-actions">
-        <a class="btn primary" id="play-btn" href="#">العب</a>
-        <button class="how-link" id="how-btn" type="button">كيف تلعب؟</button>
-      </div>
-      <div class="dots-nav" id="dots"></div>
-      <a class="btn ghost" href="leaderboard/">الليدربورد</a>
+    <section class="hall" aria-label="الألعاب">
+      <ul class="cabs" id="cabs"></ul>
     </section>
 
     <footer class="hub-foot">
@@ -62,14 +62,12 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/account.js?v=5"></script>
+  <script src="js/account.js?v=6"></script>
   <script>
-    // ===== الألعاب اللي على الرف =====
+    // ===== الأجهزة اللي في الصالة =====
     const GAMES = [
       {
         title: "تحدي الصور", sub: "صور وكتابة", color: "c-sun", href: "games/photos/",
-        badge: "لاعب واحد",
-        desc: "تطلع صورة، واكتب وش هي. كم صورة تقدر تجاوب قبل ما يخلص الوقت؟",
         how: ["اختر الفئات ومدة الجولة: 60 أو 90 أو 120 ثانية.", "تطلع لك صورة، اكتب اسمها واضغط جاوب. نتيجتك عدد الصور الصح.", "الاسم المختصر يكفي: \"نسر\" تنحسب بدل \"نسر أصلع\".", "التلميح يعطيك أول حرف وينقص 5 ثواني من وقتك."],
         art: `<div class="box-art art-photos" aria-hidden="true">
                 <span class="polaroid p1"><span class="emoji">🐪</span></span>
@@ -79,8 +77,6 @@
       },
       {
         title: "تحدي الأسئلة", sub: "أسئلة وألغاز", color: "c-grape", href: "games/quiz/",
-        badge: "لاعب واحد",
-        desc: "أسئلة وألغاز بأربع اختيارات. جاوب بسرعة واطلع برتبة من رتب ديفل.",
         how: ["اختر الفئات، وتطلع لك 10 أسئلة، كل سؤال له 15 ثانية.", "اختر الجواب الصح من الأربعة.", "كل ما جاوبت أسرع أخذت نقاط أكثر.", "في الآخر تطلع رتبتك."],
         art: `<div class="box-art art-quiz" aria-hidden="true">
                 <span class="bubble">؟</span>
@@ -89,8 +85,6 @@
       },
       {
         title: "لوحة الفئات", sub: "فرق وفئات", color: "c-teal", soon: true,
-        badge: "قريباً",
-        desc: "فريقين يختارون فئة ونقاط، وكل ما كبرت النقاط صعب السؤال. قريباً.",
         how: ["تنقسمون فريقين.", "كل فريق يختار فئة وقيمة.", "كل ما كبرت القيمة صعب السؤال."],
         art: `<div class="box-art art-board" aria-hidden="true">
                 <div class="board">
@@ -103,8 +97,6 @@
       },
       {
         title: "غرف التحدي", sub: "صور مع الكلان", color: "c-coral", href: "rooms/",
-        badge: "أونلاين",
-        desc: "سوّ غرفة برمز وتحدّوا بعض على نفس الصور. اللي يجاوب أكثر يفوز.",
         how: ["واحد يسوي غرفة ويشارك رمزها.", "الباقين يدخلون بالرمز.", "تطلع لكم نفس الصور بنفس الوقت، واللي يجاوب أكثر قبل ما يخلص الوقت يفوز."],
         art: `<div class="box-art art-rooms" aria-hidden="true">
                 <span class="seat s1 emoji">😈</span>
@@ -116,103 +108,29 @@
     ];
 
     const $ = (id) => document.getElementById(id);
-    const boxesEl = $("boxes");
-    let active = Number(sessionStorage.getItem("dg:hub") || 0) % GAMES.length;
 
-    // نرسم العلب
-    GAMES.forEach((g, i) => {
+    GAMES.forEach((g, n) => {
       const li = document.createElement("li");
-      li.className = "game-box " + g.color;
-      li.dataset.i = i;
-      li.tabIndex = 0;
-      li.setAttribute("role", "button");
-      li.setAttribute("aria-label", g.title);
-      li.innerHTML = `
-        <span class="box-badge${g.soon ? " soon" : ""}"><i class="dot"></i>${g.badge}</span>
-        ${g.art}
-        <div class="box-title"><h2>${g.title}</h2><p>${g.sub}</p></div>`;
-      li.addEventListener("click", () => (i === active ? play() : select(i)));
-      li.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); i === active ? play() : select(i); }
-      });
-      boxesEl.appendChild(li);
-
-      const dot = document.createElement("button");
-      dot.type = "button";
-      dot.setAttribute("aria-label", g.title);
-      dot.addEventListener("click", () => select(i));
-      $("dots").appendChild(dot);
+      const cab = document.createElement(g.soon ? "div" : "a");
+      cab.className = `cab ${g.color}${g.soon ? " off" : ""}`;
+      cab.style.setProperty("--n", n);
+      if (!g.soon) cab.href = g.href;
+      cab.innerHTML = `
+        <h2 class="marquee">${g.title}</h2>
+        <span class="cab-body"><span class="screen-glass">${g.art.trim()}</span></span>
+        <span class="deck"><i class="stick" aria-hidden="true"></i><span class="go">${g.soon ? "قريباً" : "العب"}</span></span>
+        <span class="cab-base">${g.sub}</span>`;
+      const how = document.createElement("button");
+      how.type = "button";
+      how.className = "how-link";
+      how.textContent = "كيف تلعب؟";
+      how.setAttribute("aria-label", "كيف تلعب " + g.title);
+      how.addEventListener("click", () => showHow(g));
+      li.append(cab, how);
+      $("cabs").appendChild(li);
     });
 
-    // نوزع العلب: المختارة بالنص، والباقي على قوس على جنبها
-    function layout() {
-      const w = boxesEl.getBoundingClientRect().width;
-      const gap = w * 0.78;
-      [...boxesEl.children].forEach((el, i) => {
-        // الرف يلف: أقرب طريق للعبة سواء من اليمين أو اليسار
-        const n = GAMES.length;
-        let o = (((i - active) % n) + n) % n;
-        if (o > n / 2) o -= n;
-        const d = Math.abs(o);
-        // على اليمين اللي قبل، وعلى اليسار اللي بعد (لأن الصفحة من اليمين)
-        el.style.transform =
-          `translateX(${-o * gap}px) translateZ(${-d * 160}px) rotateY(${o * 24}deg)`;
-        el.style.zIndex = 20 - d;
-        el.style.filter = d ? `brightness(${1 - Math.min(d, 3) * 0.22})` : "none";
-        el.style.opacity = d > 3 ? 0 : 1;
-        el.setAttribute("aria-current", d === 0 ? "true" : "false");
-        el.tabIndex = d === 0 ? 0 : -1;
-      });
-      [...$("dots").children].forEach((b, i) => b.setAttribute("aria-current", i === active ? "true" : "false"));
-
-      const g = GAMES[active];
-      $("pick-desc").textContent = g.desc;
-      const playBtn = $("play-btn");
-      if (g.soon) {
-        playBtn.removeAttribute("href");
-        playBtn.setAttribute("aria-disabled", "true");
-        playBtn.textContent = "قريباً";
-        playBtn.style.opacity = ".5";
-      } else {
-        playBtn.href = g.href;
-        playBtn.removeAttribute("aria-disabled");
-        playBtn.textContent = "العب";
-        playBtn.style.opacity = "";
-      }
-    }
-
-    function select(i) {
-      active = (i + GAMES.length) % GAMES.length;
-      sessionStorage.setItem("dg:hub", active);
-      layout();
-    }
-    function play() {
-      const g = GAMES[active];
-      if (!g.soon) location.href = g.href;
-    }
-
-    $("prev").addEventListener("click", () => select(active - 1));
-    $("next").addEventListener("click", () => select(active + 1));
-    document.addEventListener("keydown", (e) => {
-      if (document.querySelector("dialog[open]")) return;
-      if (e.key === "ArrowLeft") select(active + 1);
-      if (e.key === "ArrowRight") select(active - 1);
-    });
-
-    // السحب على الجوال
-    let startX = null;
-    $("shelf").addEventListener("pointerdown", (e) => { startX = e.clientX; });
-    $("shelf").addEventListener("pointerup", (e) => {
-      if (startX === null) return;
-      const dx = e.clientX - startX;
-      startX = null;
-      if (Math.abs(dx) > 45) select(active + (dx < 0 ? 1 : -1));
-    });
-    window.addEventListener("resize", layout);
-
-    // كيف تلعب
-    $("how-btn").addEventListener("click", () => {
-      const g = GAMES[active];
+    function showHow(g) {
       $("how-title").textContent = g.title;
       $("how-steps").innerHTML = "";
       g.how.forEach((s) => {
@@ -221,9 +139,28 @@
         $("how-steps").appendChild(li);
       });
       $("how").showModal();
-    });
+    }
 
-    layout();
+    // ===== أبطال اليوم: أول ثلاثة في تحدي اليوم =====
+    (async () => {
+      const { data, error } = await sb.rpc("get_board", { p_game: "photos", p_mode: "daily", p_period: "today" });
+      const list = $("today-list");
+      if (error || !data.length) {
+        const li = document.createElement("li");
+        li.textContent = error ? "ما قدرنا نجيب الترتيب" : "محد لعب للحين";
+        list.appendChild(li);
+        return;
+      }
+      data.slice(0, 3).forEach((r) => {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = r.username || "لاعب";
+        const score = document.createElement("b");
+        score.textContent = r.score;
+        li.append(avatarElement(r, 28), name, score);
+        list.appendChild(li);
+      });
+    })();
 
     // ===== الحساب =====
     (async () => {

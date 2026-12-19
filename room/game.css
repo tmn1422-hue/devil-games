@@ -1,9 +1,8 @@
 /* ===== لعبة الغرفة ===== */
 .length { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.length button { border: var(--line); border-radius: 12px; background: var(--card); padding: 10px; font-weight: 700; }
+.length button { color: var(--ink); border: var(--line); border-radius: 12px; background: var(--card); padding: 10px; font-weight: 700; }
 .length button[aria-pressed="true"] { background: var(--sun); }
 
-.stage .back { color: var(--on-night-muted); }
 .rg, .rg-body { display: grid; gap: 14px; }
 .rg h1 { text-align: center; font-family: var(--f-display); font-weight: 900; font-size: clamp(32px, 8vw, 48px); }
 .rg-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; font-weight: 700; }
