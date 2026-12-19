@@ -211,3 +211,9 @@
 @media (prefers-reduced-motion: reduce) {
   .verdict, .answer.shake { animation: none; }
 }
+
+/* ----- تحدي اليوم ----- */
+.daily { border-color: var(--sun); }
+.daily p { color: var(--on-night-muted); line-height: 1.6; }
+.board-note { font-weight: 700; font-size: 14px; }
+.board-note:empty { display: none; }

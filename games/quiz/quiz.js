@@ -13,6 +13,10 @@ const MARKS = ["أ", "ب", "ج", "د"];  // الحروف اللي جنب الا�
 
 // ===== 2) متغيرات تتغير أثناء اللعب =====
 let round = [];         // أسئلة الجولة الحالية
+let run = null;         // رقم الجولة في السيرفر (إذا كانت محسوبة)
+let sent = [];          // الأجوبة اللي نرسلها للسيرفر
+let player = null;      // اللاعب المسجل (أو null)
+let starting = false;
 let current = 0;        // رقم السؤال الحالي
 let score = 0;          // مجموع النقاط
 let correctCount = 0;   // كم سؤال جاوبه صح
@@ -53,10 +57,20 @@ function pickQuestions() {
   picked.forEach((q) => seen.add(q.item[0]));
   save("seen", [...seen]);
 
-  return shuffle(picked).map(({ item, cat }) => {
-    const choices = shuffle(item.slice(1));
-    return { text: item[0], cat, choices, correct: choices.indexOf(item[1]) };
-  });
+  return shuffle(picked).map(prepare);
+}
+
+// يخلط الاختيارات ويعرف وين صار الجواب الصح
+function prepare({ item, cat }) {
+  const choices = shuffle(item.slice(1));
+  return { text: item[0], cat, choices, correct: choices.indexOf(item[1]) };
+}
+
+// السؤال من رقمه في السيرفر، مثل general-3
+function findItem(id) {
+  const [cat, n] = id.split("-");
+  const c = QUIZ_CATS.find((x) => x.id === cat);
+  return c && c.items[n] ? { item: c.items[n], cat: c.name } : null;
 }
 
 function renderCats() {
@@ -85,13 +99,31 @@ function showScreen(id) {
 }
 
 
-function startGame() {
+async function startGame() {
+  if (starting) return;
   if (!chosen.size) {
     $("quiz-err").textContent = "اختر فئة وحدة على الأقل.";
     return;
   }
   $("quiz-err").textContent = "";
-  round = pickQuestions();
+
+  // الجولة تنحسب في الليدربورد إذا اللاعب مسجل ومختار كل الفئات
+  run = null;
+  sent = [];
+  round = null;
+  if (player && chosen.size === QUIZ_CATS.length) {
+    starting = true;
+    const { data, error } = await sb.rpc("start_run", { p_game: "quiz", p_mode: "quiz" });
+    starting = false;
+    if (!error) {
+      const items = data.items.map(findItem);
+      if (items.every(Boolean)) {
+        run = data.run;
+        round = items.map(prepare);
+      }
+    }
+  }
+  if (!round) round = pickQuestions();
   current = 0;
   score = 0;
   correctCount = 0;
@@ -168,6 +200,7 @@ function onAnswer(chosen) {
 
   const q = round[current];
   const buttons = $("answers").children;
+  sent.push({ i: current, a: q.choices[chosen], left });
 
   if (chosen === q.correct) {
     // كل ما جاوب أسرع، أخذ نقاط أكثر
@@ -230,6 +263,25 @@ function endGame() {
   $("rank").textContent = getRank(score / (round.length * MAX_POINTS));
   $("final-detail").textContent = `جاوبت صح على ${correctCount} من ${round.length}`;
   showScreen("end-screen");
+  sendResult(run, sent);
+}
+
+
+// نرسل الأجوبة للسيرفر، وهو يصححها ويحط النتيجة في الليدربورد
+async function sendResult(runId, answers) {
+  const note = $("board-note");
+  if (!runId) {
+    note.textContent = player ? "نتيجتك تدخل الليدربورد إذا لعبت بكل الفئات." : "سجّل دخولك عشان تدخل نتيجتك الليدربورد.";
+    return;
+  }
+  note.textContent = "نحفظ نتيجتك...";
+  let error;
+  for (let n = 0; n < 3; n++) {
+    ({ error } = await sb.rpc("finish_run", { p_run: runId, p_answers: answers }));
+    if (!error || error.code === "P0001") break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  note.textContent = error ? "ما انحفظت نتيجتك في الليدربورد." : "انحفظت نتيجتك في الليدربورد.";
 }
 
 
@@ -243,6 +295,7 @@ function getRank(ratio) {
 
 
 // ===== 3) نربط الأزرار =====
+getMyProfile().then((p) => { player = p && p.username ? p : null; });
 renderCats();
 $("rules").textContent = `${QUESTION_COUNT} أسئلة، و${TIME_PER_QUESTION} ثانية لكل سؤال`;
 $("start-btn").addEventListener("click", startGame);

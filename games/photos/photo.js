@@ -11,105 +11,6 @@
     set(k, v) { try { localStorage.setItem("dg:photos:" + k, JSON.stringify(v)); } catch (e) {} },
   };
 
-  // ===== تصحيح الجواب =====
-  // نوحّد الكتابة: الهمزات، التاء المربوطة، الألف المقصورة، التشكيل، و"ال" في أول الكلمة
-  function words(text) {
-    let s = String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-    s = s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-         .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
-         .replace(/[ً-ٰٟـ]/g, "")
-         .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    return s.split(/[\s\-_.,،؛:!?؟"'()/]+/).filter(Boolean)
-      .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w))
-      .map((w) => (w === "طايره" ? "طياره" : w));
-  }
-
-  function distance(a, b) {
-    const row = Array.from({ length: b.length + 1 }, (_, j) => j);
-    for (let i = 1; i <= a.length; i++) {
-      let prev = row[0];
-      row[0] = i;
-      for (let j = 1; j <= b.length; j++) {
-        const keep = row[j];
-        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
-        prev = keep;
-      }
-    }
-    return row[b.length];
-  }
-
-  // غلطة وحدة مسموحة من 5 حروف، وغلطتين من 9.
-  // الكلمات القصيرة (3-4 حروف): بس آخر حرف يختلف، مثل "قطو" و"قطة"
-  function close(a, b) {
-    const len = Math.max(a.length, b.length);
-    if (len >= 3 && len <= 4 && a.length === b.length && a.slice(0, -1) === b.slice(0, -1)) return true;
-    const allowed = len >= 9 ? 2 : len >= 5 ? 1 : 0;
-    return distance(a, b) <= allowed;
-  }
-
-  // الأجوبة المقبولة: الاسم، واللي بين القوسين، والاسم الإنجليزي
-  function variants(item) {
-    const main = item.a.replace(/\(.*?\)/g, " ").trim();
-    const inParens = [...item.a.matchAll(/\((.*?)\)/g)].map((m) => m[1]);
-    return {
-      arabic: [main, ...inParens],
-      english: item.wiki ? [item.wiki.replace(/\(.*?\)/g, " ").trim()] : [],
-    };
-  }
-
-  const set = (text) => new Set(words(text));
-
-  // كلمات عامة ما تكفي لحالها، لأنها ما تقول وش الشي بالضبط
-  const NEVER_ALONE = set(`
-    برج أبراج جبل قصر ملعب استاد تمثال جسر قلعة مسجد جامع متحف مبنى معبد نافورة كاتدرائية كنيسة
-    قوس بوابة ساعة هرم دار عين نصب لافتة بلد مركز مدينة حديقة سوق شجرة فوهة قديس سان أبو الملك
-    السلطان لندن دبي جدة الكويت قطر البحرين الدوحة مسقط أبوظبي سيدني بالدوحة بالكويت بجدة البيت الشيخ الدين
-    محمد ياسر علي ديفيد مايكل كيفين روبرت لويس عبدالله مين
-    كرة لعبة سباق ركوب سيارة عربة حاملة حمار فرس وحيد بان كيك مكينة لوح
-    نهر خليج صخرة بحر درب شلالات الفئة موديل كلاس`);
-
-  // كلمات وصف: ما تكفي إذا جت بعد الاسم، مثل "أصلع" في "نسر أصلع"
-  const DESCRIPTION = set(`
-    أصلع قطبي بني عربي عربية وحشي مرقط النهر القرن
-    العظيم المائل الأبيض الأزرق الذهبية الشرقية الكبير الوطني الإسلامي الفن التجاري الدولي الرياضية السلطانية
-    الأمريكية الطاولة طائرة الثلج الجليد العالم القدم
-    مقلي مقلية سفر حريق أسنان سقف خبز قهوة صحون ضغط تقطيع شاي ملابس كهربائية كهربائي
-    سياحية دورين شوكية أربع كفرات قولف جبلي مغناطيسي بخاري حربية شراعية مائية فضاء طائرات حاويات
-    جليدي جليدية مرجانية رملية حارة حار ثلجي بركانية الشمس السابعة طبيعي`);
-
-  function isCorrect(input, item) {
-    const typed = words(input).join("");
-    if (typed.length < 2) return false;
-    const v = variants(item);
-
-    for (const answer of [...v.arabic, ...v.english]) {
-      if (close(typed, words(answer).join(""))) return true;
-    }
-
-    // ما يلزم الاسم كامل: "نسر" بدل "نسر أصلع"، و"إيفل" بدل "برج إيفل"، و"كامري" بدل "تويوتا كامري"
-    for (const answer of v.arabic) {
-      const w = words(answer);
-      if (w.length < 2) continue;
-
-      // كلمة وحدة
-      for (let i = 0; i < w.length; i++) {
-        if (NEVER_ALONE.has(w[i]) || (i > 0 && DESCRIPTION.has(w[i]))) continue;
-        if (w[i].length < 3 && w[i] !== "دب") continue;
-        if (w[i].length >= 5 ? !NEVER_ALONE.has(typed) && close(typed, w[i]) : typed === w[i]) return true;
-      }
-
-      // كلمتين ورا بعض أو أكثر، بشرط تغطي أغلب الاسم
-      const total = w.join("").length;
-      for (let i = 0; i < w.length; i++) {
-        for (let j = i + 2; j <= w.length; j++) {
-          const part = w.slice(i, j).join("");
-          if (part.length / total >= 0.5 && close(typed, part)) return true;
-        }
-      }
-    }
-    return false;
-  }
-
   // ===== الإعدادات =====
   let chosen = new Set(store.get("cats", CATS.map((c) => c.id)).filter((id) => CATS.some((c) => c.id === id)));
   if (!chosen.size) chosen = new Set(CATS.map((c) => c.id));
@@ -179,15 +80,46 @@
 
   const shortName = (item) => item.a.replace(/\(.*?\)/g, " ").trim();
 
-  function startGame() {
-    if (!chosen.size) {
+  const byId = new Map();
+  CATS.forEach((c) => c.items.forEach((it) => byId.set(it.src.replace(/^images\/|\.jpg$/g, ""), { ...it, cat: c.name })));
+
+  let player = null;      // اللاعب المسجل (أو null)
+  let starting = false;
+
+  // mode: "normal" أو "daily"
+  async function startGame(mode) {
+    if (starting) return;
+    if (mode !== "daily" && !chosen.size) {
       $("setup-err").textContent = "اختر فئة وحدة على الأقل.";
       return;
     }
     $("setup-err").textContent = "";
-    const pool = [];
-    CATS.filter((c) => chosen.has(c.id)).forEach((c) => c.items.forEach((it) => pool.push({ ...it, cat: c.name })));
-    G = { list: shuffle(pool), i: 0, right: 0, results: [], seconds, left: seconds, running: false, locked: true };
+
+    // الجولة تنحسب في الليدربورد إذا اللاعب مسجل ومختار كل الفئات
+    let run = null;
+    if (mode === "daily" || (player && chosen.size === CATS.length)) {
+      starting = true;
+      const { data, error } = await sb.rpc("start_run", { p_game: "photos", p_mode: mode === "daily" ? "daily" : String(seconds) });
+      starting = false;
+      if (error && mode === "daily") {
+        $("setup-err").textContent = error.message.includes("daily_done")
+          ? "لعبت تحدي اليوم. ارجع بكرة لصور جديدة." : "ما قدرنا نبدأ تحدي اليوم. تأكد من النت وجرّب مرة ثانية.";
+        loadDaily();
+        return;
+      }
+      if (!error) run = data;
+    }
+
+    let list;
+    if (run) {
+      list = run.items.map((id, n) => ({ ...byId.get(id), n }));
+    } else {
+      const pool = [];
+      CATS.filter((c) => chosen.has(c.id)).forEach((c) => c.items.forEach((it) => pool.push({ ...it, cat: c.name })));
+      list = shuffle(pool);
+    }
+    const time = mode === "daily" ? 60 : seconds;
+    G = { mode, run: run && run.run, answers: [], list, i: 0, right: 0, results: [], seconds: time, left: time, running: false, locked: true };
     $("score").textContent = 0;
     drawTimer();
     show("play");
@@ -266,7 +198,10 @@
     if (!G || G.locked) return;
     const value = $("answer").value.trim();
     if (!value) return;
-    if (isCorrect(value, G.list[G.i])) return reveal(true);
+    if (isCorrect(value, G.list[G.i])) {
+      G.answers.push({ i: G.i, a: value });
+      return reveal(true);
+    }
 
     const form = $("answer-form");
     form.classList.remove("shake");
@@ -339,14 +274,15 @@
     G = null;
     cancelAnimationFrame(raf);
     setControls(false);
+    const daily = game.mode === "daily";
     const key = "best:" + game.seconds;
     const best = store.get(key, 0);
-    const record = game.right > best;
+    const record = !daily && game.right > best;
     if (record) store.set(key, game.right);
 
     $("end-score").textContent = game.right;
     $("end-sub").textContent = `خلال ${game.seconds} ثانية، من ${game.results.length} صورة`;
-    $("end-best").textContent = record ? "رقم قياسي جديد! 🔥" : best ? `أعلى نتيجة لك في ${game.seconds} ثانية: ${best}` : "";
+    $("end-best").textContent = daily ? "تحدي اليوم" : record ? "رقم قياسي جديد! 🔥" : best ? `أعلى نتيجة لك في ${game.seconds} ثانية: ${best}` : "";
 
     const list = $("recap");
     list.innerHTML = "";
@@ -363,21 +299,83 @@
       list.appendChild(li);
     });
     show("end");
+    $("again").hidden = daily;
+    sendResult(game);
   }
 
-  $("start").addEventListener("click", startGame);
-  $("again").addEventListener("click", startGame);
+  // نرسل الأجوبة للسيرفر، وهو يصححها ويحط النتيجة في الليدربورد
+  async function sendResult(game) {
+    const note = $("board-note");
+    note.textContent = "";
+    $("retry-send").hidden = true;
+    if (!game.run) {
+      note.textContent = player ? "نتيجتك تدخل الليدربورد إذا لعبت بكل الفئات." : "سجّل دخولك عشان تدخل نتيجتك الليدربورد.";
+      return;
+    }
+    note.textContent = "نحفظ نتيجتك...";
+    let error;
+    for (let n = 0; n < 3; n++) {
+      ({ error } = await sb.rpc("finish_run", { p_run: game.run, p_answers: game.answers }));
+      if (!error || error.code === "P0001") break;     // P0001: السيرفر رفضها، الإعادة ما تفيد
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!$("retry-send")) return;
+    if (!error) note.textContent = "انحفظت نتيجتك في الليدربورد.";
+    else if (error.code === "P0001") note.textContent = "ما انحسبت النتيجة لأن الجولة طوّلت أكثر من وقتها.";
+    else {
+      note.textContent = "ما انحفظت نتيجتك. تأكد من النت.";
+      $("retry-send").hidden = false;
+      $("retry-send").onclick = () => sendResult(game);
+    }
+    loadDaily();
+  }
+
+  // ===== تحدي اليوم =====
+  async function loadDaily() {
+    const btn = $("daily-btn");
+    if (!player) {
+      $("daily-text").textContent = "60 ثانية ونفس الصور لكل الكلان، ومحاولة وحدة في اليوم. سجّل دخولك عشان تلعب.";
+      btn.textContent = "دخول بديسكورد";
+      btn.disabled = false;
+      btn.onclick = () => { rememberNext(location.href); location.href = "../../login/"; };
+      return;
+    }
+    const { data, error } = await sb.rpc("daily_status");
+    if (error) {
+      $("daily-text").textContent = "ما قدرنا نجيب تحدي اليوم. حدّث الصفحة.";
+      btn.disabled = true;
+      return;
+    }
+    if (data.played) {
+      $("daily-text").textContent = data.score == null
+        ? "استخدمت محاولة اليوم. ارجع بكرة لصور جديدة." : `جبت ${data.score} صح اليوم. ارجع بكرة لصور جديدة.`;
+      btn.textContent = "شوف الترتيب";
+      btn.disabled = false;
+      btn.onclick = () => { location.href = "../../leaderboard/?board=daily"; };
+    } else {
+      $("daily-text").textContent = "60 ثانية ونفس الصور لكل الكلان. محاولة وحدة، وإذا طلعت في نصها تنحسب عليك.";
+      btn.textContent = "العب تحدي اليوم";
+      btn.disabled = false;
+      btn.onclick = () => startGame("daily");
+    }
+  }
+
+  $("start").addEventListener("click", () => startGame("normal"));
+  $("again").addEventListener("click", () => startGame("normal"));
   $("change").addEventListener("click", () => { renderSetup(); show("setup"); });
   $("quit").addEventListener("click", () => {
-    if (!confirm("تنهي الجولة؟")) return;
+    if (!confirm(G && G.mode === "daily" ? "إذا طلعت الحين تروح محاولة اليوم. تطلع؟" : "تنهي الجولة؟")) return;
     G = null;
     cancelAnimationFrame(raf);
     renderSetup();
     show("setup");
+    loadDaily();
   });
 
-  // نسمح بتجربة التصحيح من الكونسول وقت الاختبار
-  window.__photoCheck = isCorrect;
 
   renderSetup();
+  getMyProfile().then((p) => {
+    player = p && p.username ? p : null;
+    loadDaily();
+  });
 })();

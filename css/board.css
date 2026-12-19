@@ -1,0 +1,43 @@
+/* ===== الليدربورد، ونتائج الغرف ===== */
+.lb {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+}
+.lb .stage-back { justify-self: start; }
+.lb h1 { text-align: center; font-family: var(--f-display); font-weight: 900; font-size: clamp(36px, 9vw, 54px); line-height: 1.2; }
+
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tabs button {
+  border: 2px solid rgba(255, 255, 255, .16);
+  border-radius: 12px;
+  background: var(--night-2);
+  color: var(--on-night);
+  padding: 9px 14px;
+  font-weight: 700;
+}
+.tabs button[aria-pressed="true"] { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+.tabs.small button { padding: 5px 12px; font-size: 14px; }
+.tabs.small button[aria-pressed="true"] { background: var(--on-night); }
+
+.lb-msg { text-align: center; color: var(--on-night-muted); font-weight: 700; }
+.lb-msg:empty { display: none; }
+
+.rows { list-style: none; display: grid; gap: 8px; }
+.row-item, .rows .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 2px solid rgba(255, 255, 255, .1);
+  border-radius: 14px;
+  background: var(--night-2);
+}
+.rows .row.top .place { color: var(--sun); }
+.rows .row.me { border-color: var(--sun); background: #3A3016; }
+.place { min-width: 1.6em; text-align: center; font-family: var(--f-display); font-weight: 900; font-size: 20px; }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.score { white-space: nowrap; color: var(--on-night-muted); font-size: 14px; }
+.score b { color: var(--on-night); font-family: var(--f-display); font-size: 20px; font-variant-numeric: tabular-nums; }

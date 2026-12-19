@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="css/theme.css?v=4">
-  <link rel="stylesheet" href="css/account.css?v=4">
-  <link rel="stylesheet" href="css/stage.css?v=4">
-  <link rel="stylesheet" href="css/hub.css?v=4">
+  <link rel="stylesheet" href="css/theme.css?v=5">
+  <link rel="stylesheet" href="css/account.css?v=5">
+  <link rel="stylesheet" href="css/stage.css?v=5">
+  <link rel="stylesheet" href="css/hub.css?v=5">
 </head>
 <body class="stage">
   <main class="hub">
@@ -46,6 +46,7 @@
         <button class="how-link" id="how-btn" type="button">كيف تلعب؟</button>
       </div>
       <div class="dots-nav" id="dots"></div>
+      <a class="btn ghost" href="leaderboard/">الليدربورد</a>
     </section>
 
     <footer class="hub-foot">
@@ -61,7 +62,7 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/account.js?v=4"></script>
+  <script src="js/account.js?v=5"></script>
   <script>
     // ===== الألعاب اللي على الرف =====
     const GAMES = [
@@ -101,10 +102,10 @@
               </div>`,
       },
       {
-        title: "غرف التحدي", sub: "أونلاين", color: "c-coral", soon: true,
-        badge: "قريباً",
-        desc: "سوّ غرفة برمز وتحدّوا بعض أونلاين على نفس الأسئلة. قريباً.",
-        how: ["واحد يسوي غرفة ويشارك رمزها.", "الباقين يدخلون بالرمز.", "كلكم تجاوبون على نفس الأسئلة، والأسرع ياخذ أعلى نقاط."],
+        title: "غرف التحدي", sub: "صور مع الكلان", color: "c-coral", href: "rooms/",
+        badge: "أونلاين",
+        desc: "سوّ غرفة برمز وتحدّوا بعض على نفس الصور. اللي يجاوب أكثر يفوز.",
+        how: ["واحد يسوي غرفة ويشارك رمزها.", "الباقين يدخلون بالرمز.", "تطلع لكم نفس الصور بنفس الوقت، واللي يجاوب أكثر قبل ما يخلص الوقت يفوز."],
         art: `<div class="box-art art-rooms" aria-hidden="true">
                 <span class="seat s1 emoji">😈</span>
                 <span class="seat s2 emoji">🐺</span>

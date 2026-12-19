@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="../../css/theme.css?v=4">
-  <link rel="stylesheet" href="../../css/stage.css?v=4">
-  <link rel="stylesheet" href="photo.css?v=4">
+  <link rel="stylesheet" href="../../css/theme.css?v=5">
+  <link rel="stylesheet" href="../../css/stage.css?v=5">
+  <link rel="stylesheet" href="photo.css?v=5">
 </head>
 <body class="stage">
   <main class="ph">
@@ -29,6 +29,12 @@
         <p>جاوب أكبر عدد من الصور قبل ما يخلص الوقت. الاسم المختصر يكفي.</p>
         <p class="best" id="best" hidden></p>
       </header>
+
+      <section class="panel daily">
+        <h2>تحدي اليوم</h2>
+        <p id="daily-text">لحظة...</p>
+        <button class="btn primary" id="daily-btn" type="button" disabled>العب تحدي اليوم</button>
+      </section>
 
       <section class="panel">
         <div class="panel-head">
@@ -89,18 +95,24 @@
         <p class="end-score"><b id="end-score">0</b> صح</p>
         <p class="end-sub" id="end-sub"></p>
         <p class="end-best" id="end-best"></p>
+        <p class="board-note" id="board-note" aria-live="polite"></p>
+        <button class="btn" id="retry-send" type="button" hidden>احفظ النتيجة</button>
       </div>
       <ol class="recap" id="recap"></ol>
       <div class="end-actions">
         <button class="btn primary" id="again" type="button">العب مرة ثانية</button>
         <button class="btn ghost" id="change" type="button">غيّر الفئات</button>
+        <a class="btn ghost" href="../../leaderboard/">الليدربورد</a>
         <a class="stage-back" href="../../">رجوع للألعاب</a>
       </div>
     </section>
 
   </main>
 
-  <script src="photos.js?v=4"></script>
-  <script src="photo.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/account.js?v=5"></script>
+  <script src="../../js/check.js?v=5"></script>
+  <script src="photos.js?v=5"></script>
+  <script src="photo.js?v=5"></script>
 </body>
 </html>

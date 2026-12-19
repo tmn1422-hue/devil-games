@@ -27,14 +27,13 @@ async function start() {
 
   $("room-code").textContent = code;
   await refresh();
-  if (!room) return;
+  if (!room || !$("notice").hidden) return;
 
   listenForChanges();
   // احتياط: لو انقطع التحديث اللحظي، نحدّث كل 5 ثواني
   setInterval(refresh, 5000);
 
   $("loading").hidden = true;
-  $("lobby").hidden = false;
 }
 
 
@@ -49,14 +48,9 @@ async function refresh() {
   }
   room = roomRow;
 
-  if (room.status !== "lobby") {
-    showNotice("التحدي بدأ! 🔥", "الأسئلة جاية في الخطوة الجاية من بناء اللعبة.");
-    return;
-  }
-
   const { data: players } = await sb
     .from("room_players")
-    .select("player_id, joined_at, profiles(username, avatar, discord_avatar_url)")
+    .select("player_id, joined_at, score, last_right_at, profiles(username, avatar, discord_avatar_url)")
     .eq("room_id", room.id)
     .order("joined_at");
 
@@ -66,7 +60,12 @@ async function refresh() {
     return;
   }
 
-  renderPlayers(players || []);
+  if (!players) return;
+  const view = room.status === "lobby" ? "lobby" : room.status === "playing" ? "game" : "results";
+  ["lobby", "game", "results"].forEach((id) => ($(id).hidden = id !== view));
+  document.body.classList.toggle("stage", view !== "lobby");
+  if (view === "lobby") renderPlayers(players);
+  else RoomGame.update(room, players);
 }
 
 
@@ -104,6 +103,7 @@ function renderPlayers(players) {
 
   const iAmHost = room.host_id === me.id;
   $("start-btn").hidden = !iAmHost;
+  $("length").hidden = !iAmHost;
   $("waiting").innerHTML = "";
   if (iAmHost) {
     $("waiting").textContent = players.length < 2
@@ -142,7 +142,8 @@ function listenForChanges() {
 function showNotice(title, text) {
   if (channel) sb.removeChannel(channel);
   $("loading").hidden = true;
-  $("lobby").hidden = true;
+  ["lobby", "game", "results"].forEach((id) => ($(id).hidden = true));
+  document.body.classList.remove("stage");
   $("notice-title").textContent = title;
   $("notice-text").textContent = text;
   $("notice").hidden = false;
@@ -150,9 +151,24 @@ function showNotice(title, text) {
 
 
 // ===== الأزرار =====
+let roundSeconds = 90;
+function pickLength(n) {
+  roundSeconds = n;
+  [...$("length").children].forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.n) === n));
+}
+$("length").addEventListener("click", (e) => { if (e.target.dataset.n) pickLength(Number(e.target.dataset.n)); });
+pickLength(90);
+
+$("again").addEventListener("click", async () => {
+  $("again").disabled = true;
+  await sb.rpc("back_to_lobby", { p_code: code });
+  $("again").disabled = false;
+  refresh();
+});
+
 $("start-btn").addEventListener("click", async () => {
   $("start-btn").disabled = true;
-  const { error } = await sb.rpc("start_room", { p_code: code });
+  const { error } = await sb.rpc("start_room", { p_code: code, p_seconds: roundSeconds });
   $("start-btn").disabled = false;
   if (error) $("err").textContent = roomErrorText(error);
   else refresh();
