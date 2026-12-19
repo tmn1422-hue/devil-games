@@ -2,6 +2,7 @@
 // أي سطر يبدأ بـ // هو تعليق للشرح بس، والمتصفح يتجاهله.
 
 // ===== 1) إعدادات اللعبة (غيّرها براحتك) =====
+const QUESTION_COUNT = 10;        // كم سؤال في الجولة
 const TIME_PER_QUESTION = 15;   // كم ثانية لكل سؤال
 const MAX_POINTS = 100;         // نقاط الإجابة الصحيحة لو جاوبت فوراً
 const MIN_POINTS = 50;          // أقل نقاط للإجابة الصحيحة لو جاوبت في آخر ثانية
@@ -11,12 +12,69 @@ const $ = (id) => document.getElementById(id);
 const MARKS = ["أ", "ب", "ج", "د"];  // الحروف اللي جنب الاختيارات
 
 // ===== 2) متغيرات تتغير أثناء اللعب =====
+let round = [];         // أسئلة الجولة الحالية
 let current = 0;        // رقم السؤال الحالي
 let score = 0;          // مجموع النقاط
 let correctCount = 0;   // كم سؤال جاوبه صح
 let answered = false;   // هل جاوب على السؤال الحالي؟
 let deadline = 0;       // متى يخلص وقت السؤال
 let frameId = null;     // رقم تحديث التايمر (عشان نوقفه)
+
+
+// ===== الفئات واختيار الأسئلة =====
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem("dg:quiz:" + key)) ?? fallback; } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem("dg:quiz:" + key, JSON.stringify(value)); } catch (e) {}
+}
+
+let chosen = new Set(load("cats", []).filter((id) => QUIZ_CATS.some((c) => c.id === id)));
+if (!chosen.size) chosen = new Set(QUIZ_CATS.map((c) => c.id));
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// نبدأ بالأسئلة اللي ما طلعت لك من قبل، وإذا خلصت نعيد
+function pickQuestions() {
+  const pool = [];
+  QUIZ_CATS.filter((c) => chosen.has(c.id)).forEach((c) => c.items.forEach((item) => pool.push({ item, cat: c.name })));
+  const seen = new Set(load("seen", []));
+  const fresh = shuffle(pool.filter((q) => !seen.has(q.item[0])));
+  const old = shuffle(pool.filter((q) => seen.has(q.item[0])));
+  const picked = [...fresh, ...old].slice(0, QUESTION_COUNT);
+
+  if (fresh.length <= QUESTION_COUNT) pool.forEach((q) => seen.delete(q.item[0]));
+  picked.forEach((q) => seen.add(q.item[0]));
+  save("seen", [...seen]);
+
+  return shuffle(picked).map(({ item, cat }) => {
+    const choices = shuffle(item.slice(1));
+    return { text: item[0], cat, choices, correct: choices.indexOf(item[1]) };
+  });
+}
+
+function renderCats() {
+  $("quiz-cats").innerHTML = "";
+  QUIZ_CATS.forEach((c) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quiz-cat";
+    b.setAttribute("aria-pressed", chosen.has(c.id));
+    b.textContent = `${c.emoji} ${c.name}`;
+    b.addEventListener("click", () => {
+      chosen.has(c.id) ? chosen.delete(c.id) : chosen.add(c.id);
+      save("cats", [...chosen]);
+      renderCats();
+    });
+    $("quiz-cats").appendChild(b);
+  });
+}
 
 
 // تبدّل بين الشاشات: البداية، الأسئلة، النهاية
@@ -28,6 +86,12 @@ function showScreen(id) {
 
 
 function startGame() {
+  if (!chosen.size) {
+    $("quiz-err").textContent = "اختر فئة وحدة على الأقل.";
+    return;
+  }
+  $("quiz-err").textContent = "";
+  round = pickQuestions();
   current = 0;
   score = 0;
   correctCount = 0;
@@ -39,11 +103,12 @@ function startGame() {
 
 // تعرض السؤال الحالي وأزرار الإجابات، وتشغّل التايمر
 function showQuestion() {
-  const q = QUESTIONS[current];
+  const q = round[current];
   answered = false;
 
+  $("q-cat").textContent = q.cat;
   $("question").textContent = q.text;
-  $("counter").textContent = `${current + 1} من ${QUESTIONS.length}`;
+  $("counter").textContent = `${current + 1} من ${round.length}`;
   $("result").textContent = "";
   $("result").className = "result";
 
@@ -101,7 +166,7 @@ function onAnswer(chosen) {
   const left = timeLeft();
   cancelAnimationFrame(frameId);
 
-  const q = QUESTIONS[current];
+  const q = round[current];
   const buttons = $("answers").children;
 
   if (chosen === q.correct) {
@@ -127,7 +192,7 @@ function onAnswer(chosen) {
 function onTimeUp() {
   if (answered) return;
   answered = true;
-  const q = QUESTIONS[current];
+  const q = round[current];
   setResult("خلص الوقت! الإجابة: " + q.choices[q.correct], "warn");
   revealAnswer();
   goToNext();
@@ -143,7 +208,7 @@ function setResult(text, type) {
 // تلوّن الإجابة الصحيحة بالأخضر وتقفل الأزرار
 function revealAnswer() {
   const buttons = $("answers").children;
-  buttons[QUESTIONS[current].correct].classList.add("correct");
+  buttons[round[current].correct].classList.add("correct");
   for (const button of buttons) button.disabled = true;
 }
 
@@ -151,7 +216,7 @@ function revealAnswer() {
 function goToNext() {
   setTimeout(() => {
     current++;
-    if (current < QUESTIONS.length) {
+    if (current < round.length) {
       showQuestion();
     } else {
       endGame();
@@ -162,8 +227,8 @@ function goToNext() {
 
 function endGame() {
   $("final-score").textContent = score;
-  $("rank").textContent = getRank(score / (QUESTIONS.length * MAX_POINTS));
-  $("final-detail").textContent = `جاوبت صح على ${correctCount} من ${QUESTIONS.length}`;
+  $("rank").textContent = getRank(score / (round.length * MAX_POINTS));
+  $("final-detail").textContent = `جاوبت صح على ${correctCount} من ${round.length}`;
   showScreen("end-screen");
 }
 
@@ -178,7 +243,8 @@ function getRank(ratio) {
 
 
 // ===== 3) نربط الأزرار =====
-$("rules").textContent = `${QUESTIONS.length} أسئلة، و${TIME_PER_QUESTION} ثانية لكل سؤال`;
+renderCats();
+$("rules").textContent = `${QUESTION_COUNT} أسئلة، و${TIME_PER_QUESTION} ثانية لكل سؤال`;
 $("start-btn").addEventListener("click", startGame);
 $("restart-btn").addEventListener("click", startGame);
 

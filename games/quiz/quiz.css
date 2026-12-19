@@ -114,3 +114,18 @@ h1 { font-family: var(--f-display); font-weight: 900; font-size: clamp(36px, 9vw
   padding: 0 6px;
 }
 .end-actions { display: grid; gap: 12px; width: 100%; margin-top: 8px; }
+
+/* ----- الفئات ----- */
+.quiz-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.quiz-cat {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  padding: 8px 14px;
+  font-weight: 700;
+  opacity: .55;
+}
+.quiz-cat[aria-pressed="true"] { background: var(--sun); opacity: 1; }
+.quiz-err { color: #C42A1E; font-weight: 700; }
+.quiz-err:empty { display: none; }
+.q-cat { text-align: center; font-weight: 700; color: var(--muted); margin-bottom: -8px; }
