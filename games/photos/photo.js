@@ -41,6 +41,9 @@
       box.appendChild(b);
     });
     $("toggle-all").textContent = chosen.size === CATS.length ? "شيل الكل" : "اختر الكل";
+    $("count-note").textContent = chosen.size === CATS.length
+      ? "كل الفئات مختارة، فنتيجتك تدخل الليدربورد وتزيد رتبتك إذا كنت مسجل دخولك."
+      : "عشان تدخل نتيجتك الليدربورد وتزيد رتبتك، اختر كل الفئات.";
     [...$("seconds").children].forEach((b) => b.setAttribute("aria-checked", Number(b.dataset.n) === seconds));
 
     const best = store.get("best:" + seconds, 0);
@@ -345,7 +348,7 @@
   async function loadDaily() {
     const btn = $("daily-btn");
     if (!player) {
-      $("daily-text").textContent = "60 ثانية ونفس الصور لكل الكلان، ومحاولة وحدة في اليوم. سجّل دخولك عشان تلعب.";
+      $("daily-text").textContent = "60 ثانية، وصور من كل الفئات، ونفسها لكل الكلان. لك محاولة وحدة في اليوم. سجّل دخولك عشان تلعب.";
       btn.textContent = "دخول بديسكورد";
       btn.disabled = false;
       btn.onclick = () => { rememberNext(location.href); location.href = "../../login/"; };
@@ -365,7 +368,7 @@
       btn.disabled = false;
       btn.onclick = () => { location.href = "../../leaderboard/?board=daily"; };
     } else {
-      $("daily-text").textContent = "60 ثانية ونفس الصور لكل الكلان. محاولة وحدة، وإذا طلعت في نصها تنحسب عليك.";
+      $("daily-text").textContent = "60 ثانية، وصور من كل الفئات، ونفسها لكل الكلان. لك محاولة وحدة، وإذا طلعت في نصها تنحسب عليك.";
       btn.textContent = "العب تحدي اليوم";
       btn.disabled = false;
       btn.onclick = () => startGame("daily");

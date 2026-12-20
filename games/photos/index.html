@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="../../css/theme.css?v=15">
-  <link rel="stylesheet" href="../../css/stage.css?v=15">
-  <link rel="stylesheet" href="photo.css?v=15">
+  <link rel="stylesheet" href="../../css/theme.css?v=16">
+  <link rel="stylesheet" href="../../css/stage.css?v=16">
+  <link rel="stylesheet" href="photo.css?v=16">
 </head>
 <body class="stage">
   <main class="ph">
@@ -37,12 +37,18 @@
         <button class="btn primary" id="daily-btn" type="button" disabled>العب تحدي اليوم</button>
       </section>
 
+      <header class="free-head">
+        <h2>لعب عادي</h2>
+        <p>اختر الفئات والمدة والعب كم مرة تبي.</p>
+      </header>
+
       <section class="panel">
         <div class="panel-head">
           <h2>الفئات</h2>
           <button class="link-btn" id="toggle-all" type="button">اختر الكل</button>
         </div>
         <div class="cats" id="cats"></div>
+        <p class="count-note" id="count-note"></p>
       </section>
 
       <section class="panel">
@@ -54,7 +60,7 @@
         </div>
       </section>
 
-      <button class="btn primary start" id="start" type="button">ابدأ</button>
+      <button class="btn primary start" id="start" type="button">ابدأ اللعب العادي</button>
       <p class="err" id="setup-err" role="alert"></p>
     </section>
 
@@ -111,10 +117,10 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/account.js?v=15"></script>
-  <script src="../../js/check.js?v=15"></script>
-  <script src="../../js/sound.js?v=15"></script>
-  <script src="photos.js?v=15"></script>
-  <script src="photo.js?v=15"></script>
+  <script src="../../js/account.js?v=16"></script>
+  <script src="../../js/check.js?v=16"></script>
+  <script src="../../js/sound.js?v=16"></script>
+  <script src="photos.js?v=16"></script>
+  <script src="photo.js?v=16"></script>
 </body>
 </html>

@@ -219,3 +219,8 @@
 .board-note:empty { display: none; }
 
 .daily .streak { color: var(--sun); font-weight: 700; }
+
+/* عنوان اللعب العادي، يفصله عن تحدي اليوم */
+.free-head { margin-top: 12px; text-align: center; }
+.free-head h2 { font-family: var(--f-display); font-weight: 400; font-size: 32px; line-height: 1.3; }
+.free-head p, .count-note { color: var(--on-night-muted); line-height: 1.6; }
