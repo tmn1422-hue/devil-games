@@ -275,6 +275,7 @@ function openQuestion(c, n) {
     S.pit = false;
   }
   markSeen(catOf(S.picks[c].id), currentItem());
+  Sound.play("start");
   show("question");
 }
 
@@ -313,7 +314,7 @@ function drawQuestion() {
   };
   if (!q.open) {
     if (q.call > 0) act("خلصت المكالمة", "", () => { q.call = 0; drawQuestion(); });
-    else if (q.phase === "first") act(`غلط، الدور لـ ${S.teams[other()].name}`, "", () => setPhase("second"));
+    else if (q.phase === "first") act(`غلط، الدور لـ ${S.teams[other()].name}`, "", () => { Sound.play("wrong"); setPhase("second"); });
     act("وريني الجواب", "primary", () => { q.open = true; save(); drawQuestion(); });
   } else if (q.notes.includes("trap")) {
     act(`${S.teams[other()].name} جاوب صح`, `t${other()}`, () => settle(other(), 1));
@@ -391,8 +392,9 @@ function tick() {
   const q = S.q;
   if (q.paused || q.phase === "over") return;
   if (q.call > 0) {
-    if (--q.call === 0) return drawQuestion();
-  } else if (--q.left <= 0) return setPhase(q.phase === "first" ? "second" : "over");
+    if (--q.call === 0) { Sound.play("over"); return drawQuestion(); }
+  } else if (--q.left <= 0) { Sound.play("over"); return setPhase(q.phase === "first" ? "second" : "over"); }
+  if ($("q-audio").paused) Sound.tick(q.call || q.left);     // ما ندق فوق سؤال صوتي
   save();
   drawClock();
 }
@@ -439,6 +441,8 @@ $("clock").addEventListener("click", () => {
 function settle(team, sign) {
   const q = S.q, value = VALUES[q.n];
   clearInterval(timer);
+  const last = Object.keys(S.done).length === 35;
+  Sound.play(last ? "win" : team === null ? "over" : sign > 0 ? "right" : "wrong");
   if (team !== null) {
     S.teams[team].score += sign * value;
     if (q.pit && team === S.turn) S.teams[other()].score -= value;

@@ -53,6 +53,46 @@ function avatarElement(profile, size = 48) {
 }
 
 
+// ===== الرتب =====
+// النقاط: كل جواب صح 10، وكل فوز في غرفة 50. تنحسب من إحصائيات اللاعب اللي يسجلها السيرفر.
+// غيّر الأسماء أو الحدود براحتك، بس خلها مرتبة من الأقل للأكثر.
+const RANKS = [
+  { from: 0,     name: "مبتدئ", emoji: "🌱" },
+  { from: 200,   name: "لاعب", emoji: "🎮" },
+  { from: 800,   name: "مقاتل", emoji: "⚔️" },
+  { from: 2000,  name: "محارب", emoji: "🛡️" },
+  { from: 5000,  name: "قائد", emoji: "🔥" },
+  { from: 12000, name: "أسطورة", emoji: "👑" },
+  { from: 25000, name: "ديفل", emoji: "😈" },
+];
+function rankOf(p) {
+  const points = (p.correct_answers || 0) * 10 + (p.wins || 0) * 50;
+  const n = RANKS.findLastIndex((r) => points >= r.from);
+  return { ...RANKS[n], n, points, next: RANKS[n + 1] || null };
+}
+function rankBadge(p) {
+  const r = rankOf(p);
+  const el = document.createElement("span");
+  el.className = "rank-badge";
+  const icon = document.createElement("i");
+  icon.textContent = r.emoji;
+  icon.setAttribute("aria-hidden", "true");
+  el.append(icon, r.name);
+  return el;
+}
+const daysText = (n) => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`;
+
+// بعد ما تنحفظ جولة: يقارن رتبة اللاعب قبلها وبعدها، ويرجع جملة تنعرض له
+async function rankNews(before) {
+  const p = await getMyProfile();
+  if (!p) return { text: "", up: false, profile: before };
+  const r = rankOf(p);
+  const up = r.n > rankOf(before).n;
+  const rest = r.next ? ` باقي لك ${r.next.from - r.points} نقطة وتصير ${r.next.name}.` : "";
+  return { text: (up ? `ترقيت! رتبتك الحين ${r.name} ${r.emoji}.` : `رتبتك: ${r.name} ${r.emoji}.`) + rest, up, profile: p };
+}
+
+
 // اللاعب الحالي (أو null لو ما سجل دخول)
 async function getUser() {
   const { data } = await sb.auth.getSession();

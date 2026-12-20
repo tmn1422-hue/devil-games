@@ -123,6 +123,7 @@
     $("score").textContent = 0;
     drawTimer();
     show("play");
+    Sound.play("start");
     showPhoto();
     startClock(G);
   }
@@ -133,6 +134,7 @@
     $("timebar").classList.toggle("low", low);
     $("secs").classList.toggle("low", low);
     $("secs").textContent = Math.ceil(G.left);
+    if (G.running) Sound.tick(G.left);
   }
 
   // الوقت يوقف بس وقت تحميل الصورة وبعد الجواب الصح
@@ -208,6 +210,7 @@
     void form.offsetWidth;
     form.classList.add("shake");
     say("مو هذا، جرّب مرة ثانية", "bad");
+    Sound.play("wrong");
     $("answer").select();
   });
 
@@ -228,7 +231,7 @@
     const item = game.list[game.i];
     game.locked = true;
     game.running = !ok;      // التخطي ياكل من الوقت
-    if (ok) game.right++;
+    if (ok) { game.right++; Sound.play("right"); }
     game.results.push({ item, ok });
     $("score").textContent = game.right;
     setControls(false);
@@ -279,6 +282,7 @@
     const best = store.get(key, 0);
     const record = !daily && game.right > best;
     if (record) store.set(key, game.right);
+    Sound.play(record ? "win" : "over");
 
     $("end-score").textContent = game.right;
     $("end-sub").textContent = `خلال ${game.seconds} ثانية، من ${game.results.length} صورة`;
@@ -327,7 +331,14 @@
       $("retry-send").hidden = false;
       $("retry-send").onclick = () => sendResult(game);
     }
-    loadDaily();
+    const status = await loadDaily();
+    if (error) return;
+    const news = await rankNews(player);
+    player = news.profile;
+    if (G) return;     // بدأ جولة ثانية
+    if (game.mode === "daily" && status && status.streak) note.textContent += ` 🔥 ستريك ${daysText(status.streak)}.`;
+    note.textContent += " " + news.text;
+    if (news.up) Sound.play("win");
   }
 
   // ===== تحدي اليوم =====
@@ -341,6 +352,7 @@
       return;
     }
     const { data, error } = await sb.rpc("daily_status");
+    drawStreak(data);
     if (error) {
       $("daily-text").textContent = "ما قدرنا نجيب تحدي اليوم. حدّث الصفحة.";
       btn.disabled = true;
@@ -358,6 +370,17 @@
       btn.disabled = false;
       btn.onclick = () => startGame("daily");
     }
+    return data;
+  }
+
+  // الستريك: كم يوم ورا بعض كمّل تحدي اليوم
+  function drawStreak(d) {
+    const line = $("streak");
+    line.hidden = !d || !d.best_streak;
+    if (line.hidden) return;
+    line.textContent = !d.streak ? `انقطع الستريك. أطول ستريك لك: ${daysText(d.best_streak)}.`
+      : `🔥 ستريك ${daysText(d.streak)}.` + (d.played ? "" : " العب اليوم عشان ما ينقطع.")
+        + (d.best_streak > d.streak ? ` أطول ستريك لك: ${daysText(d.best_streak)}.` : "");
   }
 
   $("start").addEventListener("click", () => startGame("normal"));

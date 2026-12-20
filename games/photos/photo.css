@@ -217,3 +217,5 @@
 .daily p { color: var(--on-night-muted); line-height: 1.6; }
 .board-note { font-weight: 700; font-size: 14px; }
 .board-note:empty { display: none; }
+
+.daily .streak { color: var(--sun); font-weight: 700; }

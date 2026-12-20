@@ -42,6 +42,14 @@ async function load() {
   const { data, error } = await sb.rpc("get_board", { p_game: board.game, p_mode: board.mode, p_period: period.id });
   if (mine !== request) return;     // ضغط على تبويب ثاني قبل ما يوصل الرد
 
+  // الرتبة من إحصائيات اللاعبين
+  const ranks = new Map();
+  if (data && data.length) {
+    const { data: stats } = await sb.from("profiles").select("username, correct_answers, wins").in("username", data.map((r) => r.username));
+    if (mine !== request) return;
+    (stats || []).forEach((p) => ranks.set(p.username, p));
+  }
+
   if (error) { $("msg").textContent = "ما قدرنا نجيب الترتيب. تأكد من النت وحدّث الصفحة."; return; }
   $("msg").textContent = data.length ? "" : "ما فيه نتائج للحين. العب وصير أول واحد.";
   data.forEach((r) => {
@@ -58,7 +66,9 @@ async function load() {
     const b = document.createElement("b");
     b.textContent = r.score;
     score.append(b, " " + board.unit);
-    li.append(place, avatarElement(r, 40), name, score);
+    li.append(place, avatarElement(r, 40), name);
+    if (ranks.has(r.username)) li.append(rankBadge(ranks.get(r.username)));
+    li.append(score);
     $("rows").appendChild(li);
   });
 }

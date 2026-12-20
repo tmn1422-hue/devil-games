@@ -4,6 +4,7 @@
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .lb .stage-back { justify-self: start; }
@@ -25,7 +26,7 @@
 .lb-msg { text-align: center; color: var(--on-night-muted); font-weight: 700; }
 .lb-msg:empty { display: none; }
 
-.rows { list-style: none; display: grid; gap: 8px; }
+.rows { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .row-item, .rows .row {
   display: flex;
   align-items: center;

@@ -197,6 +197,7 @@ function openCell(i) {
 // الغلط ينقص محاولة، والوقت يكمل على حاله. إذا خلصت محاولات الفريقين يوقف
 function wrong(t) {
   S.q.tries[t]--;
+  Sound.play("wrong");
   if (!S.q.tries[0] && !S.q.tries[1]) S.q.running = false;
   drawQuestion();
 }
@@ -207,7 +208,8 @@ function toggleClock() {
   drawQuestion();
 }
 function tick() {
-  if (--S.q.left <= 0) { S.q.running = false; beep(); return drawQuestion(); }
+  if (--S.q.left <= 0) { S.q.running = false; Sound.play("over"); return drawQuestion(); }
+  Sound.tick(S.q.left, 3);
   save();
   drawClock();
 }
@@ -253,21 +255,6 @@ $("clock-btn").addEventListener("click", toggleClock);
 $("q-retry").addEventListener("click", () => openCell(S.q.cell));
 $("q-back").addEventListener("click", () => settle(null));
 
-let audio = null;
-function beep() {
-  try {
-    audio = audio || new AudioContext();
-    const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
-    o.type = "square";
-    o.frequency.value = 220;
-    g.gain.setValueAtTime(0.12, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-    o.connect(g).connect(audio.destination);
-    o.start(now);
-    o.stop(now + 0.6);
-  } catch (e) {}
-}
-
 function settle(team) {
   clearInterval(timer);
   const { cell, tries } = S.q;
@@ -278,6 +265,7 @@ function settle(team) {
   S.cells[cell].team = team;
   S.turn = team; // اللي جاوب يختار الحرف الجاي
   S.path = findPath(team);
+  Sound.play(S.path.length ? "win" : "right");
   if (!S.path.length) return show("board");
   S.wins[team]++;
   S.undo = null;

@@ -50,7 +50,7 @@ async function refresh() {
 
   const { data: players } = await sb
     .from("room_players")
-    .select("player_id, joined_at, score, last_right_at, profiles(username, avatar, discord_avatar_url)")
+    .select("player_id, joined_at, score, last_right_at, profiles(username, avatar, discord_avatar_url, correct_answers, wins)")
     .eq("room_id", room.id)
     .order("joined_at");
 
@@ -87,7 +87,7 @@ function renderPlayers(players) {
     const name = document.createElement("div");
     name.className = "player-name";
     name.textContent = p.profiles.username;
-    text.appendChild(name);
+    text.append(name, rankBadge(p.profiles));
     if (p.player_id === room.host_id) {
       const badge = document.createElement("div");
       badge.className = "host-badge";

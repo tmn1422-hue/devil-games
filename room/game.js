@@ -22,6 +22,7 @@ const RoomGame = (() => {
   let timer = 0;
   let locked = true;
   let failed = 0;
+  let played = null;       // الجولة اللي لعبناها هنا، عشان صوت الفوز يطلع مرة وحدة
 
   const now = () => Date.now() + (offset || 0);
 
@@ -77,13 +78,17 @@ const RoomGame = (() => {
     const t = now();
     if (t < startsAt) {
       $("ready").textContent = Math.ceil((startsAt - t) / 1000);
+      Sound.tick((startsAt - t) / 1000, 3);
       $("secs").textContent = "";
       return;
     }
     const left = Math.max(0, (endsAt - t) / 1000);
     $("secs").textContent = Math.ceil(left);
     $("secs").classList.toggle("low", left <= 10);
+    if (left > 0) Sound.tick(left);
     if (left > 0 && $("playing").hidden) {
+      if (startsAt > t - 1500) Sound.play("start");
+      played = current;
       $("ready").hidden = true;
       $("playing").hidden = false;
       show();
@@ -93,6 +98,7 @@ const RoomGame = (() => {
       $("playing").hidden = true;
       $("ready").hidden = false;
       $("ready").textContent = "خلص الوقت!";
+      Sound.play("over");
       end();
     }
   }
@@ -171,6 +177,7 @@ const RoomGame = (() => {
     if (!ok) button.classList.add("wrong");
     $("game-msg").textContent = ok ? "صح!" : "غلط! السؤال الجاي بعد 3 ثواني";
     if (ok) $("my-score").textContent = ++right;
+    Sound.play(ok ? "right" : "wrong");
     send(round, idx, choice);
     sessionStorage.setItem("dg:room:" + round, idx + 1);   // لو حدّث الصفحة ما يرجع لنفس السؤال
     setTimeout(() => { if (current === round && now() < endsAt) next(); }, ok ? AFTER_RIGHT : AFTER_WRONG);
@@ -201,10 +208,12 @@ const RoomGame = (() => {
       right++;
       $("my-score").textContent = right;
       $("game-msg").textContent = "صح! " + items[idx].a;
+      Sound.play("right");
       send(current, idx, value);
       next();
     } else {
       $("game-msg").textContent = "مو هذا، جرّب مرة ثانية";
+      Sound.play("wrong");
       $("answer").select();
     }
   });
@@ -227,7 +236,7 @@ const RoomGame = (() => {
       place.textContent = n + 1;
       const name = document.createElement("span");
       name.className = "name";
-      name.textContent = p.profiles.username;
+      name.textContent = `${p.profiles.username} ${rankOf(p.profiles).emoji}`;
       const score = document.createElement("span");
       score.className = "score";
       const b = document.createElement("b");
@@ -243,6 +252,8 @@ const RoomGame = (() => {
     $("winner").textContent = !top || !top.score ? "محد جاوب صح"
       : top.player_id === me.id ? "فزت! 👑" : `الفايز: ${top.profiles.username} 👑`;
     draw($("final"), players);
+    if (played && top && top.score) Sound.play("win");
+    played = null;
     const host = room.host_id === me.id;
     $("again").hidden = !host;
     $("again-wait").hidden = host;

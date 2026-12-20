@@ -129,6 +129,7 @@ async function startGame() {
   correctCount = 0;
   $("score").textContent = 0;
   showScreen("game-screen");
+  Sound.play("start");
   showQuestion();
 }
 
@@ -181,6 +182,7 @@ function tick() {
   $("time-bar").classList.toggle("low", low);
   $("time-stat").classList.toggle("low", low);
 
+  Sound.tick(left);
   if (left <= 0) {
     onTimeUp();
     return;
@@ -212,9 +214,11 @@ function onAnswer(chosen) {
     void $("score").offsetWidth;
     $("score").classList.add("bump");
     setResult(`صح! +${points} نقطة`, "good");
+    Sound.play("right");
   } else {
     setResult("خطأ! الإجابة الصحيحة: " + q.choices[q.correct], "bad");
     buttons[chosen].classList.add("wrong");
+    Sound.play("wrong");
   }
 
   revealAnswer();
@@ -226,6 +230,7 @@ function onTimeUp() {
   if (answered) return;
   answered = true;
   const q = round[current];
+  Sound.play("over");
   setResult("خلص الوقت! الإجابة: " + q.choices[q.correct], "warn");
   revealAnswer();
   goToNext();
@@ -260,9 +265,10 @@ function goToNext() {
 
 function endGame() {
   $("final-score").textContent = score;
-  $("rank").textContent = getRank(score / (round.length * MAX_POINTS));
+  $("rank").textContent = getVerdict(score / (round.length * MAX_POINTS));
   $("final-detail").textContent = `جاوبت صح على ${correctCount} من ${round.length}`;
   showScreen("end-screen");
+  Sound.play(correctCount >= round.length / 2 ? "win" : "over");
   sendResult(run, sent);
 }
 
@@ -282,15 +288,21 @@ async function sendResult(runId, answers) {
     await new Promise((r) => setTimeout(r, 1000));
   }
   note.textContent = error ? "ما انحفظت نتيجتك في الليدربورد." : "انحفظت نتيجتك في الليدربورد.";
+  if (error) return;
+  const news = await rankNews(player);
+  player = news.profile;
+  if (run !== runId) return;     // بدأ جولة ثانية
+  note.textContent += " " + news.text;
+  if (news.up) Sound.play("win");
 }
 
 
-// الرتبة حسب نسبة النقاط (رقم بين 0 و 1)
-function getRank(ratio) {
-  if (ratio >= 0.8) return "أسطورة ديفل";
-  if (ratio >= 0.55) return "مقاتل ديفل";
-  if (ratio >= 0.3) return "عضو ديفل";
-  return "مبتدئ ديفل";
+// تعليق على الجولة حسب نسبة النقاط (رقم بين 0 و 1). الرتب الثابتة في js/account.js
+function getVerdict(ratio) {
+  if (ratio >= 0.8) return "وحش!";
+  if (ratio >= 0.55) return "كفو!";
+  if (ratio >= 0.3) return "زين";
+  return "يبي لك تدريب";
 }
 
 

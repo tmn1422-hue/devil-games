@@ -78,3 +78,20 @@
 
 /* مكان زر الرجوع، عشان ما يركب على الكرت في الشاشات القصيرة */
 .stage .account-page { padding-top: calc(max(20px, env(safe-area-inset-top)) + 60px); }
+
+/* زر كتم الأصوات */
+.mute-btn {
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(255, 239, 217, .3);
+  border-radius: 50%;
+  background: var(--night-2);
+  font: 20px/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
+.mute-btn:hover { border-color: var(--on-night); }
+/* فوق شريط البداية في لوحة الفئات */
+body:has(.start-bar):has(#setup:not([hidden])) .mute-btn { bottom: 104px; }

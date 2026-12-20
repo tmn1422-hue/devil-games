@@ -390,3 +390,7 @@ a.cab:active .go { transform: translateY(4px); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .cab, .stick::before, .stick::after { transition: none; }
 }
+
+/* الستريك جنب اسم اللاعب */
+.streak-chip { color: var(--sun); white-space: nowrap; }
+@media (max-width: 480px) { .player-chip .rank-badge { font-size: 0; gap: 0; padding: 2px 5px; } .player-chip .rank-badge i { font-size: 15px; } }

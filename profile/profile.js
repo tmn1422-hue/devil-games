@@ -42,9 +42,27 @@ async function start() {
 
   renderAvatars();
   renderPreview();
+  if (!firstTime) renderRank();
 
   $("loading").hidden = true;
   $("profile-form").hidden = false;
+}
+
+
+// الرتبة وكم باقي للي بعدها، والستريك
+async function renderRank() {
+  const r = rankOf(profile);
+  $("rank-slot").replaceChildren(rankBadge(profile));
+  $("rank-fill").style.width = (r.next ? Math.max(3, (r.points - r.from) / (r.next.from - r.from) * 100) : 100) + "%";
+  $("rank-text").textContent = r.next
+    ? `عندك ${r.points} نقطة. باقي ${r.next.from - r.points} وتصير ${r.next.name} ${r.next.emoji}. كل جواب صح 10 نقاط، وكل فوز بغرفة 50.`
+    : `عندك ${r.points} نقطة، ووصلت أعلى رتبة.`;
+  $("st-right").textContent = profile.correct_answers;
+  $("st-wins").textContent = profile.wins;
+  $("rank-card").hidden = false;
+  const { data } = await sb.rpc("daily_status");
+  $("st-streak").textContent = (data && data.streak) || 0;
+  $("st-best").textContent = (data && data.best_streak) || 0;
 }
 
 

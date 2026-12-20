@@ -89,3 +89,14 @@
 
 .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 .link-btn { background: none; border: 0; padding: 4px; font-weight: 700; color: #5B3FD6; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ----- الرتبة ----- */
+.rank-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 999px; background: var(--sun-soft); color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.rank-badge i { font-style: normal; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.rank-card { display: grid; gap: 10px; padding: 14px; border: var(--line); border-radius: 12px; background: #fff; }
+.rank-card .rank-badge { justify-self: start; font-size: 20px; padding: 4px 14px; }
+.rank-bar { height: 14px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--sun-soft); }
+.rank-bar span { display: block; height: 100%; background: var(--sun); border-inline-end: 2px solid var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.stats b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.2; }
+.stats span { font-size: 13px; color: var(--muted); }
