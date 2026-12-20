@@ -26,18 +26,18 @@
 .q-letter { width: clamp(130px, 24vw, 200px); aspect-ratio: .87; display: grid; place-items: center; padding-top: 10px; background: var(--sun); color: var(--ink); font-family: var(--f-display); font-size: clamp(84px, 15vw, 130px); line-height: 1; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 .host-clock { display: grid; justify-items: center; gap: 12px; }
 .host-clock .clock { width: clamp(96px, 18vw, 130px); height: auto; aspect-ratio: 1; font-family: var(--f-display); font-size: clamp(48px, 9vw, 68px); }
-.teams, .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.team-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pick-team { display: grid; justify-items: center; gap: 8px; padding: 16px 12px; border: var(--line); border-radius: 16px; color: var(--ink); font-weight: 700; }
 .pick-team b { font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 4vw, 34px); line-height: 1.2; overflow-wrap: anywhere; }
 .pick-team.t0 { background: var(--t0); }
 .pick-team.t1 { background: var(--t1); }
-.pick-team[aria-pressed="true"] { box-shadow: 0 0 0 5px #fff; }
+.pick-team:hover:not(:disabled) { box-shadow: 0 0 0 4px #fff; }
 .pick-team:disabled { opacity: .4; cursor: default; }
 .dots { display: flex; gap: 8px; }
 .dots i { width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 50%; background: var(--ink); }
 .dots i.used { background: transparent; }
-.btn.right { background: var(--ok); }
-.btn.wrong { background: var(--bad); }
+.btn.wrong:disabled { opacity: .3; }
 #q-back { justify-self: center; }
 
 /* ----- اختيارات التجهيز ----- */

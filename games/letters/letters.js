@@ -186,29 +186,18 @@ $("finish").addEventListener("click", () => { $("confirm").returnValue = ""; $("
 $("confirm").addEventListener("close", () => { if ($("confirm").returnValue === "yes") { S = newSetup(keep()); show("setup"); } });
 
 
-// ===== 3) صفحة الحرف: المقدّم يسأل ويحدد مين يجاوب ويشغل الوقت =====
+// ===== 3) صفحة الحرف: المقدّم يسأل ويشغل الوقت، ويضغط على الفريق اللي جاوب صح =====
 let timer = 0;
 
-// team: الفريق اللي يجاوب الحين. tries: المحاولات الباقية لكل فريق
+// tries: المحاولات الباقية لكل فريق
 function openCell(i) {
-  S.q = { cell: i, team: null, tries: [TRIES, TRIES], left: S.time, running: false };
+  S.q = { cell: i, tries: [TRIES, TRIES], left: S.time, running: false };
   show("question");
 }
-function stopClock() {
-  clearInterval(timer);
-  S.q.running = false;
-  S.q.left = S.time;
-}
-function choose(t) {
-  if (S.step !== "question" || !S.q.tries[t] || S.q.team === t) return;
-  S.q.team = t;
-  stopClock();
-  drawQuestion();
-}
-function wrong() {
-  S.q.tries[S.q.team]--;
-  S.q.team = null;
-  stopClock();
+// الغلط ينقص محاولة، والوقت يكمل على حاله. إذا خلصت محاولات الفريقين يوقف
+function wrong(t) {
+  S.q.tries[t]--;
+  if (!S.q.tries[0] && !S.q.tries[1]) S.q.running = false;
   drawQuestion();
 }
 function toggleClock() {
@@ -228,19 +217,24 @@ function drawQuestion() {
   $("q-letter").textContent = S.cells[q.cell].letter;
   $("teams").innerHTML = "";
   S.names.forEach((name, t) => {
+    const left = q.tries[t];
     const b = el("button", `pick-team t${t}`);
     const dots = el("span", "dots");
-    for (let n = 0; n < TRIES; n++) dots.appendChild(el("i", n < q.tries[t] ? "" : "used"));
-    b.append(el("b", "", name), dots, el("span", "", q.tries[t] ? `باقي له ${q.tries[t] === 1 ? "محاولة" : "محاولتين"}` : "خلصت محاولاته"));
-    b.setAttribute("aria-pressed", q.team === t);
-    b.disabled = !q.tries[t];
-    b.addEventListener("click", () => choose(t));
-    $("teams").appendChild(b);
+    for (let n = 0; n < TRIES; n++) dots.appendChild(el("i", n < left ? "" : "used"));
+    b.append(el("b", "", name), dots, el("span", "", left ? "جاوب صح" : "خلصت محاولاته"));
+    b.disabled = !left;
+    b.addEventListener("click", () => settle(t));
+    const miss = el("button", "btn wrong", "غلط ✕");
+    miss.setAttribute("aria-label", `${name} جاوب غلط`);
+    miss.disabled = !left;
+    miss.addEventListener("click", () => wrong(t));
+    const col = el("div", "team-col");
+    col.append(b, miss);
+    $("teams").appendChild(col);
   });
 
   $("clock-btn").hidden = out;
   $("clock-btn").textContent = q.running ? "وقف الوقت" : q.left <= 0 ? "شغّل الوقت من جديد" : q.left < S.time ? "كمّل الوقت" : "شغّل الوقت";
-  $("q-judge").hidden = q.team === null;
   $("q-retry").hidden = !out;
   save();
   drawClock();
@@ -252,17 +246,12 @@ function drawClock() {
   $("clock").textContent = q.left;
   $("clock").classList.toggle("low", q.left <= 3 && (q.running || q.left <= 0));
   const text = !q.tries[0] && !q.tries[1] ? "خلصت محاولات الفريقين"
-    : q.left <= 0 ? "خلص الوقت" + (q.team === null ? "" : `، ${S.names[q.team]} جاوب صح؟`)
-    : q.team === null ? "اقرا السؤال، وبعدها اختر الفريق اللي يجاوب" : `${S.names[q.team]} يجاوب`;
+    : q.left <= 0 ? "خلص الوقت" : "اللي يجاوب صح اضغط عليه";
   if ($("q-turn").textContent !== text) $("q-turn").textContent = text;
-  $("q-turn").className = "q-turn" + (q.team === null ? "" : ` t${q.team}`);
 }
 $("clock-btn").addEventListener("click", toggleClock);
-$("q-right").addEventListener("click", () => settle(S.q.team));
-$("q-wrong").addEventListener("click", wrong);
 $("q-retry").addEventListener("click", () => openCell(S.q.cell));
 $("q-back").addEventListener("click", () => settle(null));
-document.addEventListener("keydown", (e) => { if (!e.repeat && /^(Digit|Numpad)[12]$/.test(e.code)) choose(+e.code.slice(-1) - 1); });
 
 let audio = null;
 function beep() {
