@@ -1,11 +1,16 @@
-// حروف: فريقين على شاشة وحدة، ولوحة 5×5 من الخلايا. كل خلية حرف، والجواب يبدأ فيه.
+// حروف: لوحة للمقدّم. 5×5 خلايا، كل خلية حرف، والأسئلة من عند المقدّم نفسه.
 // الفريق الأول يوصل من فوق لتحت، والثاني من اليمين لليسار.
 // الحالة كلها في S وتنحفظ في الجهاز، فلو انقفلت الصفحة تكمل من مكانها.
 
 // ===== إعدادات تقدر تغيّرها =====
-const OPEN_SECONDS = 30;   // وقت السؤال قبل ما أحد يضغط الجرس
-const BUZZ_SECONDS = 10;   // وقت الفريق بعد ما يضغط
+const TRIES = 2;                    // محاولات كل فريق في الحرف
+const TIMES = [5, 10, 15, 30, 60];  // اختيارات وقت الجواب بالثواني
 const SIZE = 5;
+const LETTERS = ["أ", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "هـ", "و", "ي"];
+const COLORS = [
+  ["برتقالي", "#FF7A4D"], ["فيروزي", "#35C9B5"], ["أحمر", "#F2545B"], ["أزرق", "#5AA5FA"],
+  ["أخضر", "#5CCB5F"], ["بنفسجي", "#AC8FFF"], ["وردي", "#FF8CC0"], ["أصفر", "#FFCE3D"],
+];
 
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
@@ -30,13 +35,16 @@ function shuffle(list) {
 }
 
 let S = null;
+const keep = () => ({ names: S.names, colors: S.colors, best: S.best, time: S.time });
+const paint = () => S.colors.forEach((c, t) => document.body.style.setProperty("--t" + t, COLORS[c][1]));
 const save = () => store("game", S);
 const DEFAULT_NAMES = ["الفريق الأول", "الفريق الثاني"];
-const newSetup = (names, best) => ({ step: "setup", names: names || [...DEFAULT_NAMES], best: best || 1, wins: [0, 0], cells: [], turn: 0, q: null, undo: null, path: [] });
+const newSetup = (old) => ({ step: "setup", names: [...DEFAULT_NAMES], colors: [0, 1], best: 1, time: 10, ...old, wins: [0, 0], cells: [], turn: 0, q: null, undo: null, path: [] });
 
 function show(step) {
   S.step = step;
   save();
+  paint();
   ["setup", "board", "question", "end"].forEach((id) => ($(id).hidden = id !== step));
   ({ setup: drawSetup, board: drawBoard, question: drawQuestion, end: drawEnd })[step]();
   window.scrollTo(0, 0);
@@ -47,6 +55,27 @@ function show(step) {
 function drawSetup() {
   [0, 1].forEach((t) => ($("team-" + t).value = S.names[t]));
   document.querySelectorAll("#best .chip").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.best === S.best));
+  $("time").innerHTML = "";
+  TIMES.forEach((sec) => {
+    const b = el("button", "chip", `${sec} ${sec <= 10 ? "ثواني" : "ثانية"}`);
+    b.setAttribute("aria-pressed", sec === S.time);
+    b.addEventListener("click", () => { S.time = sec; save(); drawSetup(); });
+    $("time").appendChild(b);
+  });
+  // لون الفريق الثاني مقفل، عشان ما يتشابهون
+  [0, 1].forEach((t) => {
+    $("colors-" + t).innerHTML = "";
+    COLORS.forEach(([name, hexCode], c) => {
+      const b = el("button", "swatch");
+      b.style.background = hexCode;
+      b.setAttribute("aria-label", name);
+      b.title = name;
+      b.setAttribute("aria-pressed", S.colors[t] === c);
+      b.disabled = S.colors[1 - t] === c;
+      b.addEventListener("click", () => { S.colors[t] = c; save(); paint(); drawSetup(); });
+      $("colors-" + t).appendChild(b);
+    });
+  });
 }
 [0, 1].forEach((t) => $("team-" + t).addEventListener("input", (e) => { S.names[t] = e.target.value; save(); }));
 document.querySelectorAll("#best .chip").forEach((b) => b.addEventListener("click", () => { S.best = +b.dataset.best; save(); drawSetup(); }));
@@ -58,7 +87,7 @@ $("start").addEventListener("click", () => {
 });
 
 function newRound() {
-  S.cells = shuffle(Object.keys(LETTERS)).slice(0, SIZE * SIZE).map((letter) => ({ letter, team: null }));
+  S.cells = shuffle([...LETTERS]).slice(0, SIZE * SIZE).map((letter) => ({ letter, team: null }));
   S.q = null;
   S.undo = null;
   S.path = [];
@@ -154,124 +183,108 @@ $("undo").addEventListener("click", () => {
   drawBoard();
 });
 $("finish").addEventListener("click", () => { $("confirm").returnValue = ""; $("confirm").showModal(); });
-$("confirm").addEventListener("close", () => { if ($("confirm").returnValue === "yes") { S = newSetup(S.names, S.best); show("setup"); } });
+$("confirm").addEventListener("close", () => { if ($("confirm").returnValue === "yes") { S = newSetup(keep()); show("setup"); } });
 
 
-// ===== 3) السؤال =====
+// ===== 3) صفحة الحرف: المقدّم يسأل ويحدد مين يجاوب ويشغل الوقت =====
 let timer = 0;
 
-// سؤال ما طلع لكم قبل. إذا خلصت أسئلة الحرف نبدأ فيها من جديد
-function pickQuestion(letter) {
-  const seen = new Set(load("seen", []));
-  const all = LETTERS[letter];
-  let pool = all.filter(([q]) => !seen.has(q));
-  if (!pool.length) {
-    const last = S.q && S.q.text;
-    all.forEach(([q]) => seen.delete(q));
-    pool = all.filter(([q]) => q !== last);
-  }
-  const [text, answer] = pool[Math.floor(Math.random() * pool.length)];
-  seen.add(text);
-  store("seen", [...seen]);
-  return { text, answer };
-}
-// phase: open (الكل) ثم buzz (فريق ضغط) ثم last (الفريق الثاني) ثم over
+// team: الفريق اللي يجاوب الحين. tries: المحاولات الباقية لكل فريق
 function openCell(i) {
-  S.q = { cell: i, ...pickQuestion(S.cells[i].letter), phase: "open", team: null, left: OPEN_SECONDS, paused: false, shown: false };
+  S.q = { cell: i, team: null, tries: [TRIES, TRIES], left: S.time, running: false };
   show("question");
 }
-
-function setPhase(phase, team) {
-  Object.assign(S.q, { phase, team, left: phase === "over" ? 0 : BUZZ_SECONDS, paused: false });
+function stopClock() {
+  clearInterval(timer);
+  S.q.running = false;
+  S.q.left = S.time;
+}
+function choose(t) {
+  if (S.step !== "question" || !S.q.tries[t] || S.q.team === t) return;
+  S.q.team = t;
+  stopClock();
   drawQuestion();
 }
-function buzz(team) {
-  if (S.step !== "question" || S.q.phase !== "open" || S.q.shown) return;
-  beep(team ? 520 : 700);
-  setPhase("buzz", team);
+function wrong() {
+  S.q.tries[S.q.team]--;
+  S.q.team = null;
+  stopClock();
+  drawQuestion();
 }
-function miss() {
-  if (S.q.phase === "buzz") setPhase("last", 1 - S.q.team);
-  else setPhase("over", null);
+function toggleClock() {
+  const q = S.q;
+  if (!q.running && q.left <= 0) q.left = S.time;
+  q.running = !q.running;
+  drawQuestion();
+}
+function tick() {
+  if (--S.q.left <= 0) { S.q.running = false; beep(); return drawQuestion(); }
+  save();
+  drawClock();
 }
 
 function drawQuestion() {
-  const q = S.q;
+  const q = S.q, out = !q.tries[0] && !q.tries[1];
   $("q-letter").textContent = S.cells[q.cell].letter;
-  $("q-text").textContent = q.text;
-  $("q-answer").hidden = !q.shown;
-  $("q-answer").textContent = q.shown ? q.answer : "";
-  $("buzzers").innerHTML = "";
-  $("q-actions").innerHTML = "";
-  const act = (text, cls, fn) => {
-    const b = el("button", "btn " + cls, text);
-    b.addEventListener("click", fn);
-    $("q-actions").appendChild(b);
-  };
-  if (q.shown) {
-    S.names.forEach((name, t) => act(`${name} جاوب صح`, `t${t}`, () => settle(t)));
-    act("محد جاوب، سؤال ثاني", "", () => openCell(q.cell));
-    act("محد جاوب، ارجع للوحة", "", () => settle(null));
-  } else {
-    if (q.phase === "open") S.names.forEach((name, t) => {
-      const b = el("button", `buzzer t${t}`);
-      b.append(el("b", "", name), el("span", "", `اضغط الجرس (${t + 1})`));
-      b.addEventListener("click", () => buzz(t));
-      $("buzzers").appendChild(b);
-    });
-    else if (q.phase === "buzz") act(`غلط، الدور لـ ${S.names[1 - q.team]}`, "", miss);
-    act("وريني الجواب", "primary", () => { q.shown = true; drawQuestion(); });
-  }
+  $("teams").innerHTML = "";
+  S.names.forEach((name, t) => {
+    const b = el("button", `pick-team t${t}`);
+    const dots = el("span", "dots");
+    for (let n = 0; n < TRIES; n++) dots.appendChild(el("i", n < q.tries[t] ? "" : "used"));
+    b.append(el("b", "", name), dots, el("span", "", q.tries[t] ? `باقي له ${q.tries[t] === 1 ? "محاولة" : "محاولتين"}` : "خلصت محاولاته"));
+    b.setAttribute("aria-pressed", q.team === t);
+    b.disabled = !q.tries[t];
+    b.addEventListener("click", () => choose(t));
+    $("teams").appendChild(b);
+  });
+
+  $("clock-btn").hidden = out;
+  $("clock-btn").textContent = q.running ? "وقف الوقت" : q.left <= 0 ? "شغّل الوقت من جديد" : q.left < S.time ? "كمّل الوقت" : "شغّل الوقت";
+  $("q-judge").hidden = q.team === null;
+  $("q-retry").hidden = !out;
   save();
   drawClock();
   clearInterval(timer);
-  if (!q.shown && q.phase !== "over") timer = setInterval(() => {
-    if (q.paused) return;
-    if (--q.left <= 0) { beep(220); return q.phase === "open" ? setPhase("over", null) : miss(); }
-    save();
-    drawClock();
-  }, 1000);
+  if (q.running) timer = setInterval(tick, 1000);
 }
 function drawClock() {
   const q = S.q;
-  $("clock").hidden = q.shown;
   $("clock").textContent = q.left;
-  $("clock").classList.toggle("low", q.left <= 5 && !q.paused);
-  $("clock").classList.toggle("paused", q.paused);
-  const text = q.shown ? "مين جاوب صح؟" : q.phase === "over" ? "خلص الوقت"
-    : q.paused ? "الوقت واقف، اضغط عليه يكمل"
-    : q.phase === "open" ? "اللي يعرف يضغط جرس فريقه" : `${S.names[q.team]} يجاوب`;
+  $("clock").classList.toggle("low", q.left <= 3 && (q.running || q.left <= 0));
+  const text = !q.tries[0] && !q.tries[1] ? "خلصت محاولات الفريقين"
+    : q.left <= 0 ? "خلص الوقت" + (q.team === null ? "" : `، ${S.names[q.team]} جاوب صح؟`)
+    : q.team === null ? "اقرا السؤال، وبعدها اختر الفريق اللي يجاوب" : `${S.names[q.team]} يجاوب`;
   if ($("q-turn").textContent !== text) $("q-turn").textContent = text;
-  $("q-turn").className = "q-turn" + (q.team === null || q.shown ? "" : ` t${q.team}`);
+  $("q-turn").className = "q-turn" + (q.team === null ? "" : ` t${q.team}`);
 }
-$("clock").addEventListener("click", () => {
-  if (S.q.phase === "over") return;
-  S.q.paused = !S.q.paused;
-  save();
-  drawClock();
-});
-document.addEventListener("keydown", (e) => { if (!e.repeat && (e.code === "Digit1" || e.code === "Digit2" || e.code === "Numpad1" || e.code === "Numpad2")) buzz(+e.code.slice(-1) - 1); });
+$("clock-btn").addEventListener("click", toggleClock);
+$("q-right").addEventListener("click", () => settle(S.q.team));
+$("q-wrong").addEventListener("click", wrong);
+$("q-retry").addEventListener("click", () => openCell(S.q.cell));
+$("q-back").addEventListener("click", () => settle(null));
+document.addEventListener("keydown", (e) => { if (!e.repeat && /^(Digit|Numpad)[12]$/.test(e.code)) choose(+e.code.slice(-1) - 1); });
 
 let audio = null;
-function beep(freq) {
+function beep() {
   try {
     audio = audio || new AudioContext();
     const o = audio.createOscillator(), g = audio.createGain(), now = audio.currentTime;
     o.type = "square";
-    o.frequency.value = freq;
+    o.frequency.value = 220;
     g.gain.setValueAtTime(0.12, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
     o.connect(g).connect(audio.destination);
     o.start(now);
-    o.stop(now + 0.35);
+    o.stop(now + 0.6);
   } catch (e) {}
 }
 
 function settle(team) {
   clearInterval(timer);
-  const cell = S.q.cell;
+  const { cell, tries } = S.q;
   S.q = null;
-  if (team === null) { S.turn = 1 - S.turn; S.undo = null; return show("board"); }
+  // رجع بدون جواب صح: إذا أحد حاول ينتقل الاختيار للفريق الثاني
+  if (team === null) { if (tries[0] + tries[1] < TRIES * 2) S.turn = 1 - S.turn; S.undo = null; return show("board"); }
   S.undo = { cell, turn: S.turn };
   S.cells[cell].team = team;
   S.turn = team; // اللي جاوب يختار الحرف الجاي
@@ -295,13 +308,13 @@ function drawEnd() {
 }
 $("next").addEventListener("click", () => {
   if (Math.max(...S.wins) < need()) return newRound();
-  S = newSetup(S.names, S.best);
+  S = newSetup(keep());
   show("setup");
 });
 
 
 // نكمل اللعبة المحفوظة إذا كانت سليمة، والوقت يرجع واقف
 S = load("game", null);
-if (!S || !S.cells || !S.names || S.cells.some((c) => !LETTERS[c.letter])) S = newSetup();
-if (S.q) S.q.paused = S.q.phase !== "over";
+if (!S || !S.cells || !S.names || !S.colors || (S.q && !S.q.tries)) S = newSetup();
+if (S.q) S.q.running = false;
 show(S.step);

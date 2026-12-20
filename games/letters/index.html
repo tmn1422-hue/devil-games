@@ -13,10 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 
-  <link rel="stylesheet" href="../../css/theme.css?v=12">
-  <link rel="stylesheet" href="../../css/stage.css?v=12">
-  <link rel="stylesheet" href="../board/board.css?v=12">
-  <link rel="stylesheet" href="letters.css?v=12">
+  <link rel="stylesheet" href="../../css/theme.css?v=13">
+  <link rel="stylesheet" href="../../css/stage.css?v=13">
+  <link rel="stylesheet" href="../board/board.css?v=13">
+  <link rel="stylesheet" href="letters.css?v=13">
 </head>
 <body class="stage">
   <main class="bg">
@@ -25,17 +25,22 @@
     <section id="setup" hidden>
       <a class="stage-back" href="../../">رجوع للألعاب</a>
       <h1>حروف</h1>
-      <p class="sub">كل خلية فيها حرف، وجواب سؤالها يبدأ بنفس الحرف. وصّلوا خط من خلاياكم قبل الفريق الثاني.</p>
+      <p class="sub">المقدّم يسأل من عنده، والجواب يبدأ بحرف الخلية. أول فريق يوصل خطه يفوز.</p>
       <div class="team-cards">
         <section class="team-card t0">
           <label for="team-0">الفريق الأول: يوصل من فوق لتحت</label>
           <input id="team-0" maxlength="18">
+          <div class="swatches" id="colors-0" role="group" aria-label="لون الفريق"></div>
         </section>
         <section class="team-card t1">
           <label for="team-1">الفريق الثاني: يوصل من اليمين لليسار</label>
           <input id="team-1" maxlength="18">
+          <div class="swatches" id="colors-1" role="group" aria-label="لون الفريق"></div>
         </section>
       </div>
+      <h2 class="opt">وقت الجواب</h2>
+      <div class="best" id="time" role="group" aria-label="وقت الجواب"></div>
+      <h2 class="opt">عدد الجولات</h2>
       <div class="best" id="best" role="group" aria-label="عدد الجولات">
         <button type="button" class="chip" data-best="1">جولة وحدة</button>
         <button type="button" class="chip" data-best="3">أفضل من 3</button>
@@ -59,17 +64,21 @@
 
     <!-- ===== السؤال ===== -->
     <section id="question" hidden>
-      <div class="q-top">
+      <div class="host-top">
         <span class="q-letter" id="q-letter"></span>
-        <button type="button" class="clock" id="clock" aria-label="وقف الوقت أو كمّله"></button>
+        <div class="host-clock">
+          <span class="clock" id="clock" role="timer"></span>
+          <button type="button" class="btn primary" id="clock-btn"></button>
+        </div>
       </div>
       <p class="q-turn" id="q-turn" role="status"></p>
-      <div class="q-card box">
-        <p id="q-text"></p>
-        <p id="q-answer" hidden></p>
+      <div class="teams" id="teams"></div>
+      <div class="judge" id="q-judge">
+        <button type="button" class="btn right" id="q-right">جواب صح</button>
+        <button type="button" class="btn wrong" id="q-wrong">جواب غلط</button>
       </div>
-      <div class="buzzers" id="buzzers"></div>
-      <div class="q-actions" id="q-actions"></div>
+      <button type="button" class="btn primary" id="q-retry">سؤال جديد بنفس الحرف</button>
+      <button type="button" class="chip" id="q-back">ارجع للوحة بدون فايز</button>
     </section>
 
     <!-- ===== النهاية ===== -->
@@ -90,7 +99,6 @@
     </form>
   </dialog>
 
-  <script src="bank.js?v=12"></script>
-  <script src="letters.js?v=12"></script>
+  <script src="letters.js?v=13"></script>
 </body>
 </html>
