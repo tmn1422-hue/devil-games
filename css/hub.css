@@ -89,9 +89,9 @@
 .cabs {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 236px));
+  grid-template-columns: repeat(5, minmax(0, 220px));
   justify-content: center;
-  gap: clamp(14px, 2.6vw, 40px);
+  gap: clamp(12px, 1.8vw, 30px);
 }
 .cabs li { display: grid; gap: 12px; justify-items: center; }
 
@@ -215,6 +215,7 @@ a.cab:active .go { transform: translateY(4px); box-shadow: none; }
 .c-sun { --cover: var(--sun); --spine: #D98E12; --glass: #8A3B12; }
 .c-grape { --cover: #9C7BFF; --spine: #6A45DB; --glass: #402080; }
 .c-teal { --cover: var(--teal); --spine: #15806F; --glass: #0E5A50; }
+.c-sky { --cover: #6FC3F2; --spine: #2F7FB5; --glass: #1B4B70; }
 .c-coral { --cover: var(--coral); --spine: #C43E17; --glass: #7A1E2E; }
 
 .how-link {
@@ -311,6 +312,19 @@ a.cab:active .go { transform: translateY(4px); box-shadow: none; }
 }
 .art-board .board span.head { background: var(--sun); }
 .art-board .board span.used { background: #3A3150; color: transparent; }
+
+/* حروف: خلايا سداسية */
+.art-letters { align-content: center; }
+.art-letters .r { display: flex; justify-content: center; margin-block: -3.5%; }
+.art-letters i {
+  width: clamp(38px, 4.2vw, 54px); aspect-ratio: .87; margin-inline: 2px;
+  display: grid; place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--card);
+  font: 400 24px/1 var(--f-display);
+}
+.art-letters .a { background: #FF7A4D; }
+.art-letters .b { background: #35C9B5; }
 
 /* غرف التحدي: أفتارات حول رمز غرفة */
 .art-rooms .seat {
