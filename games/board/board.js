@@ -332,11 +332,15 @@ function drawQuestion() {
 // ملف السؤال: صورة أو فيديو أو صوت أو إيموجي
 function drawMedia(item, q) {
   $("q-emoji").hidden = !item.emoji;
-  $("q-emoji").textContent = item.emoji || "";
+  $("q-emoji").replaceChildren(...(item.emoji || "").split("\n").map((row) => el("span", "", row)));
   $("q-photo").hidden = !item.src && !item.video;
   $("q-img").hidden = !item.src;
   $("q-video").hidden = !item.video;
   $("q-sound").hidden = !item.audio;
+  // يوتيوب بمشغله الرسمي. اسم المقطع يطلع فوقه، فالسؤال لازم ما يكون عن الاسم
+  $("q-yt").hidden = !item.yt;
+  const yt = item.yt ? `https://www.youtube-nocookie.com/embed/${item.yt}?autoplay=1&start=${item.start ?? 8}&rel=0&playsinline=1&hl=ar` : "";
+  if (yt && $("q-yt").getAttribute("src") !== yt) $("q-yt").src = yt;
   if (item.src) {
     $("q-img").style.transform = item.zoom && !q.open ? `scale(${item.zoom})` : "";
     if ($("q-img").getAttribute("src") !== item.src) $("q-img").src = item.src;
@@ -363,6 +367,7 @@ function drawMedia(item, q) {
 function stopMedia() {
   ["q-video", "q-audio"].forEach((id) => { $(id).pause(); $(id).removeAttribute("src"); $(id).load(); });
   $("q-img").removeAttribute("src");
+  $("q-yt").removeAttribute("src");
 }
 $("q-play").addEventListener("click", () => {
   const a = $("q-audio");
@@ -394,7 +399,7 @@ function tick() {
   if (q.call > 0) {
     if (--q.call === 0) { Sound.play("over"); return drawQuestion(); }
   } else if (--q.left <= 0) { Sound.play("over"); return setPhase(q.phase === "first" ? "second" : "over"); }
-  if ($("q-audio").paused) Sound.tick(q.call || q.left);     // ما ندق فوق سؤال صوتي
+  if ($("q-audio").paused && $("q-yt").hidden) Sound.tick(q.call || q.left);     // ما ندق فوق سؤال صوتي
   save();
   drawClock();
 }

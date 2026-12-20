@@ -1016,7 +1016,7 @@ const ALL_CATS = [
     items: Object.entries(c.q).flatMap(([level, list]) =>
       list.map(([text, answer], n) => ({ key: `${c.id}-${level}-${n}`, level: Number(level), text, answer })))
       // الصور والمقاطع والإيموجي حقت نفس الفئة، من media.js
-      .concat((BOARD_MEDIA[c.id] || []).map((m) => ({ ...m, key: `${c.id}:${m.src || m.video || m.audio || m.emoji}:${m.text}`, media: true }))),
+      .concat((BOARD_MEDIA[c.id] || []).map((m) => ({ ...m, key: `${c.id}:${m.src || m.video || m.audio || m.yt || m.emoji}:${m.text}`, media: true }))),
   })),
   ...PHOTO_CATS.filter((c) => PHOTO_LEVELS[c.id]).map((c) => {
     const set = PHOTO_LEVELS[c.id];
